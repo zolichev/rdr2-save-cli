@@ -94,3 +94,7 @@ node tests/sections.mjs ..\work\game-resave\SRDR30009
 ```
 
 Tests were run with Node.js 24. Provide your own PC save with a wallet, a mission with at least two objectives and an editable stack. Tests use temporary directories. The repository excludes game saves.
+
+## License
+
+The project's original code and documentation are available under the [MIT License](LICENSE), including commercial use and distribution in source or binary form, without warranty. Keep the copyright and permission notices with copies. [Third-party components](DEPENDENCIES.md) retain their own terms, including when bundled in the executable.

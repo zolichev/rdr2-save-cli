@@ -10,6 +10,7 @@
     <Version>1.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="LICENSE" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Compile Include="src/*.cs" />
     <EmbeddedResource Include="data/codes.txt" LogicalName="Codes" />
     <EmbeddedResource Include="tools/rdr2_compendium.rs" LogicalName="Labels" />
