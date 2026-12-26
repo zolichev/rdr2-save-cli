@@ -2,9 +2,19 @@
 
 [Русский](README.ru.md) · [JSON reference](docs/format.en.md) · [Agent guide](AGENTS.md) · [Schema](schema/document.json)
 
-A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
+## Required before opening a save — install the codec
 
-**Windows x64**. Extract the archive and open PowerShell 7 next to `rdr2-save.exe`. Run `.\install-codec.ps1` once to download and verify Universal Save Editor v1.0.1. The CLI includes .NET. The codec is installed separately. See [offline installation](DEPENDENCIES.md).
+**Reading and writing saves requires Universal Save Editor v1.0.1 for Windows x64.** The codec is distributed separately. Extract the ZIP, open PowerShell 7 in the folder containing `rdr2-save.exe` and run this command once per Windows user.
+
+```powershell
+.\install-codec.ps1
+```
+
+The script downloads the codec and verifies its SHA-256. The CLI includes .NET. [Offline installation and custom paths](DEPENDENCIES.md)
+
+## Overview
+
+A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
 ## Get started
 
