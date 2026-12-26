@@ -4,15 +4,16 @@
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
-**Windows x64**. Copy `dist\rdr2-save.exe` to run the local build. The .NET runtime and a separate Universal Save Editor CLI process are bundled. On first run .NET extracts components to its local cache. The program checks the helper's SHA-256 and runs it against temporary copies. It opens no game or editor windows and downloads no dependencies at runtime.
+**Windows x64**. Extract the entire archive and open PowerShell in the folder containing `rdr2-save.exe`. The .NET runtime and a separate Universal Save Editor CLI process are bundled. On first run .NET extracts components to its local cache. The program checks the helper's SHA-256 and runs it against temporary copies. It opens no game or editor windows and downloads no dependencies at runtime.
 
 ## Get started
 
-Work on a copy of a slot. The examples use PowerShell 7 from the repository root. Output paths must be new and their parent directories must exist.
+Work on a copy of a slot. Place a copy named `SRDR30011` in a new `saves` folder next to the executable or adjust the paths below. The examples use PowerShell 7. Output paths must be new and their parent directories must exist.
 
 ```powershell
-$cli = '.\dist\rdr2-save.exe'
-$save = '..\restore\SRDR30011'
+$cli = '.\rdr2-save.exe'
+$save = '.\saves\SRDR30011'
+& $cli --help
 & $cli info $save
 & $cli verify $save
 & $cli missions $save IND1
@@ -23,6 +24,8 @@ $save = '..\restore\SRDR30011'
 ```
 
 `verify` rebuilds the save and compares every byte. An unchanged import returns the exact source bytes. Edit only `values` in a full export. `validate` previews changes and the resulting hash without writing a save. The JSON contains the entire save. Keep it private and out of Git.
+
+Run `.\examples\preview.ps1 -Save $save` to preview a title change without saving. [patch.json](examples/patch.json) uses a placeholder digest. [target.json](examples/target.json) is a fictional comparison target. Replace it with your own data before applying suggestions.
 
 ## Small patch
 
@@ -72,9 +75,9 @@ if ($LASTEXITCODE) { throw 'Invalid plan' }
 ## Story and side missions
 
 ```powershell
-$target = '..\analysis\target.json'
+$target = '.\examples\target.json'
 & $cli compare $save $target
-& $cli rank ..\candidates $target story
+& $cli rank .\saves $target story
 & $cli review $save $target .\suggestion.json
 & $cli plan $save .\suggestion.json
 ```
@@ -83,14 +86,14 @@ The target can hold `completedMissions` at the root, under `result`, or under `s
 
 **Limits**. Editing medals cannot start, finish, roll back or insert a quest line. The regular editor preserves mission history. Ungraded entries support reading and comparison. Completed graded missions can have editable objectives. In tests XB36Hazard 0.4.1.0 displayed the expected medals but some objective checkmarks disagreed with the list read by Core. Test in a separate game slot, then save and reload. Ranks alone do not ensure rewards. Compendium flags do not grant inventory items. Game state can depend on multiple scripts.
 
-## Build and test
+## Build and test (source repository only)
 
 Install Git, PowerShell 7 and .NET SDK 10. Run `.\build.ps1`. The script uses a pinned sibling checkout at `..\RDR2SaveEditor` or fetches one under `tools`. Override the location with `-CoreRepo`. A fresh build needs GitHub and NuGet. See [dependencies and distribution](DEPENDENCIES.md).
 
 ```powershell
 .\build.ps1
-node tests/integration.mjs ..\work\game-resave\SRDR30009
-node tests/sections.mjs ..\work\game-resave\SRDR30009
+node tests/integration.mjs .\saves\SRDR30011
+node tests/sections.mjs .\saves\SRDR30011
 ```
 
 Tests were run with Node.js 24. Provide your own PC save with a wallet, a mission with at least two objectives and an editable stack. Tests use temporary directories. The repository excludes game saves.

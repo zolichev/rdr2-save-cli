@@ -12,3 +12,4 @@ SRDR*
 *.json
 !schema/*.json
 !examples/*.json
+rdr2-save-cli-*.zip
