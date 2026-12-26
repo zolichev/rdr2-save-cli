@@ -36,7 +36,7 @@ static class Program
         section-export SAVE NAME NEW.json | section-plan SAVE SECTION.json | section-import SAVE SECTION.json NEW_SAVE
         export SAVE OUTPUT.json | validate EXPORT.json | import EXPORT.json NEW_SAVE
         plan SAVE PATCH.json | apply SAVE PATCH.json NEW_SAVE
-        Outputs must be new paths. See README.md and README.en.md.
+        Outputs must be new paths. See README.md and README.ru.md.
         """;
     static byte[] Load(string path)
     {
