@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+tools/
+scratch/
+local/
+*.user
+*.bak
+*.exe
+*.dll
+SRDR*
+*.json
+!schema/*.json
+!examples/*.json

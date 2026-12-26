@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RDR2 Save CLI experimental section v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "sourceSha256",
+    "section",
+    "labels",
+    "values"
+  ],
+  "properties": {
+    "format": {
+      "const": "rdr2-section/v1"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{64}$",
+      "readOnly": true
+    },
+    "section": {
+      "type": "string",
+      "minLength": 1,
+      "readOnly": true
+    },
+    "labels": {
+      "type": "object",
+      "readOnly": true,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[1-9][0-9]*/[A-F0-9]{8}/[0-9]+(/[A-F0-9]{8})+/bool$": {
+          "type": "boolean"
+        },
+        "^[1-9][0-9]*/[A-F0-9]{8}/[0-9]+(/[A-F0-9]{8})+/i32$": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "^[1-9][0-9]*/[A-F0-9]{8}/[0-9]+(/[A-F0-9]{8})+/u32$": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "^[1-9][0-9]*/[A-F0-9]{8}/[0-9]+(/[A-F0-9]{8})+/f32$": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

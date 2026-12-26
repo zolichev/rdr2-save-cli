@@ -1,0 +1,56 @@
+# RDR2 Save CLI — agent workflow / порядок работы агента
+
+[RU](README.md) · [EN](README.en.md) · [JSON RU](docs/format.ru.md) · [JSON EN](docs/format.en.md)
+
+## Русский
+
+1. Определи точный путь к пользовательскому слоту PC. Работай с копией в отдельной директории. Сохрани SHA-256 и сравни его с `info`. Пути с пробелами передавай отдельными аргументами процесса. Не используй имя последнего сохранения как доказательство состояния сюжета.
+2. Выполни `verify`. Для подбора основы используй `rank DIR TARGET story`, затем `compare SAVE TARGET`. Проверяй `errors`, `extraStory`, `missingStory` и категории. Для заданий используй `missions SAVE CODE`. Для других разделов запрашивай `fields SAVE PREFIX`. Не загружай `originalBase64` в контекст модели.
+3. Подготовь небольшой `rdr2-patch/v1` с хешем именно этого файла. Указывай только запрошенные изменения. Не подменяй `sourceSha256`, чтобы применить устаревший патч. ID стопок, оружия и лошадей зависят от сейва. Цели одной миссии задают полный список. Учитывай расхождение галочек в XB36Hazard.
+4. Выполни `plan` и проверь каждую запись `changes`. Если список пуст, дополнительный файл обычно не нужен. При ошибке парси stderr как JSON и устраняй причину. Изменение `snapshot` запрещено форматом. Не переписывай перки, предметы, золото или сюжет на основании одного процента Rockstar.
+5. Записывай `apply` только в свободный путь. Сравни `sha256` из плана, `apply`, `verify` и хеш файла. Прочитай затронутые поля повторно. Для следующего шага бери новый хеш. Если используется цепочка правок, сохраняй промежуточные файлы отдельно.
+6. В отчёте разделяй проверку программы, открытие в стороннем редакторе и реальную проверку в игре. Выведи путь, хеш и ограничения. Не публикуй личные сейвы или JSON. Размещение в профиле — отдельное действие по запросу пользователя.
+7. `section-*` предназначен для экспериментов на копиях. Не определяй назначение полей по единственному совпадению. При отсутствии доказательств сохрани данные и отметь неопределённость.
+
+## English
+
+1. Resolve the specific PC slot and work on a copy in an isolated directory. Compare an independent file hash to `info`. Pass paths as individual process arguments. The last save caption cannot establish quest state.
+2. Run `verify`. For source selection use `rank DIR TARGET story` followed by `compare SAVE TARGET`. Inspect `errors`, `extraStory`, `missingStory` and categories. Query `missions SAVE CODE` or `fields SAVE PREFIX`. Keep `originalBase64` out of the model context.
+3. Generate a small `rdr2-patch/v1` bound to this exact digest. Include requested changes only. Never change `sourceSha256` just to reuse a stale patch. Stack, weapon and horse IDs depend on the slot. Mission arrays replace all completed objectives for one mission. Account for the XB36Hazard checkbox discrepancy.
+4. Run `plan` and inspect every change. An empty plan usually needs no output. Parse errors from stderr. The format treats `snapshot` as immutable. Avoid inferring perks, ownership, gold medals or quest state from a percentage alone.
+5. Run `apply` to a new path only. Compare the plan, apply and verify hashes to an independent file hash. Read the affected fields again. Use the resulting hash for the next operation. Keep intermediate saves separate.
+6. Report paths, digests and limits. Distinguish CLI verification, third-party editor checks and actual in-game validation. Keep saves and JSON private. Deploying a slot into a game profile is a separate user-directed action.
+7. Use `section-*` only for experiments on copies. A single observed match does not establish a field's semantics. Preserve uncertain values and report the gap.
+
+## Node.js
+
+```js
+import {execFileSync} from 'node:child_process';
+import {writeFileSync, readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {strict as assert} from 'node:assert';
+
+const [exe, src, patch, dest] = process.argv.slice(2);
+const run = (...args) => JSON.parse(execFileSync(exe, args, {
+  encoding: 'utf8', windowsHide: true, maxBuffer: 32 * 1024 * 1024
+}));
+const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex').toUpperCase();
+const {sha256, summary} = run('verify', src);
+assert.equal(sha256, hash(src));
+assert.notEqual(summary.cashCents, null);
+const cents = 432109; // Example only / только пример
+writeFileSync(patch, JSON.stringify({
+  format: 'rdr2-patch/v1', sourceSha256: sha256, values: {cashCents: cents}
+}), {flag: 'wx'});
+const preview = run('plan', src, patch);
+assert.ok(preview.changes.every(c => c.path === 'cashCents' && c.to === cents));
+if (preview.changes.length) {
+  const result = run('apply', src, patch, dest);
+  assert.equal(result.sha256, preview.sha256);
+  const check = run('verify', dest);
+  assert.equal(check.sha256, hash(dest));
+  assert.equal(check.sha256, preview.sha256);
+  assert.equal(check.summary.cashCents, cents);
+}
+assert.equal(hash(src), sha256);
+```

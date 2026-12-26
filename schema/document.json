@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RDR2 Save CLI v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "rdr2-save/v1"
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{64}$"
+        },
+        "originalBase64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "snapshot": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cashCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "honor": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "honorLimit": {
+                  "type": "integer"
+                },
+                "records": {
+                  "type": "integer"
+                },
+                "completed": {
+                  "type": "integer"
+                },
+                "gold": {
+                  "type": "integer"
+                },
+                "byKind": {
+                  "type": "object",
+                  "patternProperties": {
+                    ".*": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "encounterTypesDone": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stacks": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "title",
+                "timestamp",
+                "cashCents",
+                "honor",
+                "honorLimit",
+                "records",
+                "completed",
+                "gold",
+                "byKind",
+                "encounterTypesDone",
+                "stacks"
+              ],
+              "additionalProperties": false
+            },
+            "completedMissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^[0-9A-F]{8}$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chapter": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "timestamp": {
+                    "type": "integer"
+                  },
+                  "result": {
+                    "type": "integer"
+                  },
+                  "medal": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "editable": {
+                    "type": "boolean"
+                  },
+                  "objectives": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9A-F]{8}$"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "completed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "completed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "index",
+                  "code",
+                  "hash",
+                  "title",
+                  "kind",
+                  "chapter",
+                  "timestamp",
+                  "result",
+                  "medal",
+                  "editable",
+                  "objectives"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "encounters": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "type": "integer"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "timesCompleted": {
+                        "type": "integer"
+                      },
+                      "done": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "index",
+                      "code",
+                      "title",
+                      "timesCompleted",
+                      "done"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inventory": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9A-F]{16}$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[0-9A-F]{8}$"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "editable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "title",
+                  "kind",
+                  "slot",
+                  "quantity",
+                  "editable"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "fieldInfo": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "float32",
+                      "integer",
+                      "boolean",
+                      "utf8"
+                    ]
+                  },
+                  "min": {
+                    "type": "integer"
+                  },
+                  "max": {
+                    "type": "integer"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "min",
+                  "max",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "bounties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "summary",
+            "completedMissions",
+            "missions",
+            "encounters",
+            "inventory",
+            "fieldInfo",
+            "bounties"
+          ],
+          "additionalProperties": false,
+          "readOnly": true
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 127
+            },
+            "cashCents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999999999
+            },
+            "honor": {
+              "type": "integer",
+              "minimum": -320,
+              "maximum": 320
+            },
+            "missions": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Z0-9_]+$": {
+                  "oneOf": [
+                    {
+                      "const": "gold"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9A-F]{8}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "stacks": {
+              "type": "object",
+              "patternProperties": {
+                "^[0-9A-F]{16}$": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                }
+              },
+              "additionalProperties": false
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "required": [
+            "title",
+            "missions",
+            "stacks",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "sourceSha256",
+        "originalBase64",
+        "snapshot",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "rdr2-patch/v1"
+        },
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{64}$"
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 127
+            },
+            "cashCents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999999999
+            },
+            "honor": {
+              "type": "integer",
+              "minimum": -320,
+              "maximum": 320
+            },
+            "missions": {
+              "type": "object",
+              "patternProperties": {
+                "^[A-Z0-9_]+$": {
+                  "oneOf": [
+                    {
+                      "const": "gold"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9A-F]{8}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "stacks": {
+              "type": "object",
+              "patternProperties": {
+                "^[0-9A-F]{16}$": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                }
+              },
+              "additionalProperties": false
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "sourceSha256",
+        "values"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
