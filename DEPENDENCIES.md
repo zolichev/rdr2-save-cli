@@ -1,20 +1,35 @@
-# Зависимости и воспроизводимость / Dependencies and reproducibility
-
-| Component | Revision | Use |
-|---|---|---|
-| [RDR2SaveEditor](https://github.com/mustafayurdakul/RDR2SaveEditor/tree/f66ccffaea7ac0233fe9428bc1b89bcac10cad47) | `f66ccffaea7ac0233fe9428bc1b89bcac10cad47` | Local compile-time linkage of selected Core files. File structures, checksums, mission catalog, objectives, inventory, stats |
-| [Universal Save Editor](https://github.com/Lucasifium/universal-save-editor/releases/tag/v1.0.1) | `1.0.1 windows-x64` | Unmodified helper, bundled in local builds. Standard CLI decode/encode on disposable copies |
-| [Compendium labels](https://github.com/Lucasifium/universal-save-editor/blob/6be3cf286caea55b5c51d0823be7a306855b0c2b/src/fmt/rdr2_compendium.rs) | `6be3cf286caea55b5c51d0823be7a306855b0c2b` | Label and gun name lookup. See credits in upstream data and [RDR2 format reference](https://github.com/Lucasifium/universal-save-editor/blob/6be3cf286caea55b5c51d0823be7a306855b0c2b/src/fmt/rdr.rs) |
-| `data/codes.txt` | Local identifier list | Unique card, animal and weapon codes from the supplied progression export. No account data, timestamps or counter values |
-
-## Русский
-
-Сборка предназначена для локального использования. В Git не входят файлы сохранений, исходный код сторонних проектов и бинарные зависимости. Контрольные суммы скачиваемых файлов зафиксированы в `build.ps1`. Для адаптера `SaveFile` важна точная версия Core. CLI использует его парсер и собственный адаптер. Модули поиска ключей, чтения памяти игры, профилей и графический интерфейс не включаются.
-
-Перед распространением сборки проверьте права на все зависимости. В использованной ревизии RDR2SaveEditor отсутствует явно указанная лицензия. У Universal Save Editor указана GPL-3.0-or-later, у отдельных данных есть дополнительные указания об авторстве. Наличие открытого репозитория само по себе не даёт разрешения публиковать производный бинарный файл. Сборка не публиковалась.
+# Dependencies / Зависимости
 
 ## English
 
-This is a local build. Git excludes saves, third-party source trees and binaries. Download checksums are pinned in `build.ps1`. The `SaveFile` adapter depends on the exact Core revision. The CLI uses the parser through a local adapter. It excludes key lookup, game-memory, profile discovery and UI modules.
+The .NET 10 SDK builds the x64 application. The executable includes the .NET runtime. The parser, record editors and JSON commands are compiled from this repository. No sibling checkout or external game data file is required to build.
 
-Review distribution rights before sharing a build. No explicit license was found in the pinned RDR2SaveEditor checkout. Universal Save Editor declares GPL-3.0-or-later and individual datasets have additional credits. Public repository access by itself does not grant permission to publish a derived binary. This build has not been published.
+Save I/O requires the standalone [Universal Save Editor v1.0.1 for Windows x64](https://github.com/Lucasifium/universal-save-editor/releases/tag/v1.0.1). Its executable and source data are excluded from this package. The helper is an independent program with its [own license](https://github.com/Lucasifium/universal-save-editor/blob/v1.0.1/LICENSE). It processes temporary files via its decode and encode commands. Only the installer downloads it. Install once per user, or point RDR2_CODEC at a verified executable. A different version or digest is rejected.
+
+The lookup files in data contain game identifiers. Mission, item and encounter codes were collected from local save exports made with the previous CLI and the supplied Rockstar progression data. The compendium index groups observed hashes by record type. Selected names were matched using game identifiers, with hashes as fallbacks. No third-party label file or objective text table is bundled. The catalog covers the local sample set. A matching identifier does not prove that an item is owned.
+
+## Русский
+
+Для сборки нужен .NET 10 SDK. Среда .NET входит в EXE. Парсер, редакторы записей и команды JSON собираются из этого репозитория без соседних проектов и загрузки внешних справочников.
+
+Для работы с файлами сохранений нужен отдельный Universal Save Editor v1.0.1 Windows x64 по ссылке выше. У него своя лицензия. Он вызывается командами decode и encode для временных копий. Скачивает программу только установочный скрипт. Можно указать существующий EXE через RDR2_CODEC. CLI сверяет его SHA-256 перед запуском.
+
+Справочники в data содержат идентификаторы игры. Коды заданий, предметов и встреч собраны из локальных экспортов прежней версии CLI и выгрузки Rockstar. Индекс энциклопедии группирует встреченные хеши по типу записи. Для части хешей подобраны названия по игровым идентификаторам. Сторонние таблицы подписей и текстов целей не включены. Охват ограничен доступными образцами. Наличие кода в справочнике не означает владения предметом.
+
+## PowerShell 7
+
+~~~powershell
+.\install-codec.ps1
+# Offline / из локального файла
+.\install-codec.ps1 -Source C:\Tools\UniversalSaveEditor.exe
+# Session override / только для текущего сеанса
+$env:RDR2_CODEC = 'C:\Tools\UniversalSaveEditor.exe'
+~~~
+
+Default path / Путь по умолчанию
+
+    %LOCALAPPDATA%\Rdr2SaveCli\UniversalSaveEditor.exe
+
+SHA-256
+
+    936CA77C1E32830F000347401F61B934B749F041F79164916E1215AEB04CD6F1

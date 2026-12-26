@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
+
 using System.Security.Cryptography;
-using Rdr2Save.Core;
+using Slot;
 
 sealed class Codec : IDisposable
 {
     readonly DirectoryInfo temp = Directory.CreateTempSubdirectory("rdr2-");
-    static string Tool => Path.Combine(AppContext.BaseDirectory, "UniversalSaveEditor.exe");
+    static string Tool => Path.GetFullPath(Environment.GetEnvironmentVariable("RDR2_CODEC") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Rdr2SaveCli","UniversalSaveEditor.exe"));
     FileStream? verified;
     string FileAt(string name) => Path.Combine(temp.FullName, name);
     const string Expected = "936CA77C1E32830F000347401F61B934B749F041F79164916E1215AEB04CD6F1";
@@ -16,7 +16,7 @@ sealed class Codec : IDisposable
     {
         if (verified == null)
         {
-            verified = File.OpenRead(Tool);
+            if(!File.Exists(Tool)) throw new FileNotFoundException("Install Universal Save Editor with install-codec.ps1 or set RDR2_CODEC."); verified = File.OpenRead(Tool);
             if (Convert.ToHexString(SHA256.HashData(verified)) != Expected)
                 throw new InvalidDataException("Codec SHA-256 mismatch.");
         }
@@ -40,10 +40,6 @@ sealed class Codec : IDisposable
             throw new InvalidDataException($"Codec {args[0]} failed: {stderr.Result.Trim()} {stdout.Result.Trim()}");
     }
 
-    // Adapter for the pinned Core revision. Feed already decoded data to the existing parser.
-    [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
-    static extern SaveFile FromParts(byte[] header, byte[] body);
-
     public SaveFile Read(byte[] input)
     {
         CheckHeader(input);
@@ -53,7 +49,7 @@ sealed class Codec : IDisposable
         var data = File.ReadAllBytes(FileAt("raw"));
         if (data.Length != input.Length || !data.AsSpan(272, 8).SequenceEqual("RSAV\x03\0\0\0"u8))
             throw new InvalidDataException("Unsupported save. Expected PC Story Mode RSAV v3.");
-        var s = FromParts(data[..SaveFile.HeaderSize], data[SaveFile.HeaderSize..]);
+        var s = new SaveFile(data[..SaveFile.HeaderSize], data[SaveFile.HeaderSize..]);
         var bad = s.BadChecksums();
         if (bad.Count > 0) throw new InvalidDataException("Bad checksums: " + string.Join(", ", bad));
         return s;

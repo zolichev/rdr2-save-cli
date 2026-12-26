@@ -6,16 +6,16 @@
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <CoreDir Condition="'$(CoreDir)'==''">../RDR2SaveEditor/src/Rdr2Save.Core</CoreDir>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="LICENSE;README.md;README.ru.md;AGENTS.md;DEPENDENCIES.md;docs/*.md;schema/*.json;examples/patch.json;examples/target.json;examples/preview.ps1"
+    <None Update="install-codec.ps1;LICENSE;README.md;README.ru.md;AGENTS.md;DEPENDENCIES.md;docs/*.md;schema/*.json;examples/patch.json;examples/target.json;examples/preview.ps1"
           CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Compile Include="src/*.cs" />
     <EmbeddedResource Include="data/codes.txt" LogicalName="Codes" />
-    <EmbeddedResource Include="tools/rdr2_compendium.rs" LogicalName="Labels" />
-    <Compile Include="$(CoreDir)/Achievements.cs;$(CoreDir)/Encounters.cs;$(CoreDir)/Hashing.cs;$(CoreDir)/Honor.cs;$(CoreDir)/Inventory.cs;$(CoreDir)/ItemCatalog*.cs;$(CoreDir)/Mission*.cs;$(CoreDir)/Money.cs;$(CoreDir)/Pso.cs;$(CoreDir)/SaveFile.cs;$(CoreDir)/Stats.cs" />
-    <Content Include="tools/UniversalSaveEditor.exe" Link="UniversalSaveEditor.exe" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="data/missions.txt" LogicalName="Missions" />
+    <EmbeddedResource Include="data/beats.txt" LogicalName="Beats" />
+    <EmbeddedResource Include="data/items.txt" LogicalName="Items" />
+    <EmbeddedResource Include="data/book.txt" LogicalName="Book" />
   </ItemGroup>
 </Project>

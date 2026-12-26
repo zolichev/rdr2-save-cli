@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Rdr2Save.Core;
+using Slot;
 
 static class Json
 {
@@ -28,7 +28,7 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.0 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.1 | PC Story Mode | all successful commands return JSON
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
         compare SAVE TARGET.json | rank DIRECTORY TARGET.json [story]
         fields SAVE [PREFIX] | stats SAVE | inventory SAVE | sections SAVE [NAME]
@@ -112,7 +112,7 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.0.0" };
+        if (args is ["--version"]) return new { version = "1.1.0" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
         if (args is ["section-export",_,_,_] or ["section-import",_,_,_] or ["section-plan",_,_])

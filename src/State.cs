@@ -1,13 +1,5 @@
 using System.Text.Json.Nodes;
-using Rdr2Save.Core;
-
-namespace Rdr2Save.Core
-{
-    public static partial class MissionCatalog
-    {
-        public static IEnumerable<string> Codes => Entries.Select(e => e.Code).Distinct();
-    }
-}
+using Slot;
 
 sealed class State(SaveFile save)
 {
@@ -26,7 +18,7 @@ sealed class State(SaveFile save)
     }
 
     public IEnumerable<string> Completed => Rows.Where(r => (int)r.Medal >= 2).Select(r => r.Code).Distinct();
-    bool Editable(MissionEntry row) => row.HasMedal && row.Objectives.Count != 0 && Rows.Count(r => r.Code == row.Code) == 1;
+    bool Editable(MissionEntry row) => row.HasMedal && row.Objectives.Length != 0 && Rows.Count(r => r.Code == row.Code) == 1;
     bool Editable(InventoryItem item) => item.CountEditable && item.Quantity is >= 1 and <= Inventory.MaxCount
         && Items.Count(i => i.Id == item.Id) == 1;
     static string[] Goals(MissionEntry r) => r.Objectives.Where(g => g.Completed).Select(g => g.Id.ToString("X8")).ToArray();
@@ -144,7 +136,7 @@ sealed class State(SaveFile save)
             if (Changed("missions." + code, before, normalized) || gold && row.Medal != Medal.Gold)
             {
                 Missions.SetObjectives(save, row, chosen);
-                var grade = Missions.GradeObjectives(chosen.Length, row.Objectives.Count);
+                var grade = Missions.GradeObjectives(chosen.Length, row.Objectives.Length);
                 grades.Add(code, grade);
                 if (row.Medal != grade)
                     report.Add(new { path = $"medal.{code}", from = row.Medal.ToString(), to = grade.ToString() });

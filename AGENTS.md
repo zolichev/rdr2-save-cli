@@ -4,6 +4,8 @@
 
 ## Русский
 
+Для чтения сейвов требуется отдельный Universal Save Editor 1.0.1 x64. Инструкции в [DEPENDENCIES.md](DEPENDENCIES.md). В версии 1.1 заново экспортируй старые сейвы. Если показан только идентификатор, не придумывай название или условия цели.
+
 1. Определи точный путь к пользовательскому слоту PC. Работай с копией в отдельной директории. Сохрани SHA-256 и сравни его с `info`. Пути с пробелами передавай отдельными аргументами процесса. Не используй имя последнего сохранения как доказательство состояния сюжета.
 2. Выполни `verify`. Для подбора основы используй `rank DIR TARGET story`, затем `compare SAVE TARGET`. Проверяй `errors`, `extraStory`, `missingStory` и категории. Для заданий используй `missions SAVE CODE`. Для других разделов запрашивай `fields SAVE PREFIX`. Не загружай `originalBase64` в контекст модели.
 3. Подготовь небольшой `rdr2-patch/v1` с хешем именно этого файла. Указывай только запрошенные изменения. Не подменяй `sourceSha256`, чтобы применить устаревший патч. ID стопок, оружия и лошадей зависят от сейва. Цели одной миссии задают полный список. Учитывай расхождение галочек в XB36Hazard.
@@ -13,6 +15,8 @@
 7. `section-*` предназначен для экспериментов на копиях. Не определяй назначение полей по единственному совпадению. При отсутствии доказательств сохрани данные и отметь неопределённость.
 
 ## English
+
+Save commands require Universal Save Editor 1.0.1 x64 installed separately. See [DEPENDENCIES.md](DEPENDENCIES.md). Re-export old saves with 1.1. When only an ID is available, avoid guessing names or objective requirements.
 
 1. Resolve the specific PC slot and work on a copy in an isolated directory. Compare an independent file hash to `info`. Pass paths as individual process arguments. The last save caption cannot establish quest state.
 2. Run `verify`. For source selection use `rank DIR TARGET story` followed by `compare SAVE TARGET`. Inspect `errors`, `extraStory`, `missingStory` and categories. Query `missions SAVE CODE` or `fields SAVE PREFIX`. Keep `originalBase64` out of the model context.

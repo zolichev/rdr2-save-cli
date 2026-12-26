@@ -1,8 +1,8 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
-using Rdr2Save.Core;
+
+using Slot;
 
 // The schema names are case-sensitive. Item, mission and stat names use lowercase hashes.
 sealed class GameFields
@@ -24,18 +24,6 @@ sealed class GameFields
         .Concat(Counters).Concat(AnimalStats).Concat(["GANG_SAVINGS_CASH","HONOR_CURRENT","CAREER_CASH","UNIQUE_BEATS_COMPLETED",
         "COMPLETED","MISSIONS","MISSIONS_CHP1","MISSIONS_CHP2","MISSIONS_CHP3","MISSIONS_CHP4","MISSIONS_CHP5","MISSIONS_CHP6"])
         .Distinct().ToDictionary(n => Hashing.Joaat(n));
-    static readonly Dictionary<uint,string> Labels = LoadLabels();
-    static Dictionary<uint,string> LoadLabels()
-    {
-        var labels = new Dictionary<uint,string>();
-        string text = ReadResource("Labels");
-        foreach (Match m in Regex.Matches(text, "0x([0-9A-Fa-f]{8}), \"([^\"]+)\""))
-            labels.TryAdd(Convert.ToUInt32(m.Groups[1].Value,16),m.Groups[2].Value);
-        foreach (Match m in Regex.Matches(text, "\"(WEAPON_[A-Z0-9_]+)\""))
-            labels[Hashing.Joaat(m.Groups[1].Value)] = m.Groups[1].Value;
-        return labels;
-    }
-
     readonly SaveFile save;
     readonly Pso code;
     readonly Dictionary<string,Action<JsonNode>> setters = new();
@@ -45,8 +33,10 @@ sealed class GameFields
     public readonly Dictionary<string,int> Bounties = new();
     uint Word(int pos) => BinaryPrimitives.ReadUInt32BigEndian(save.Body.AsSpan(pos));
     void Put(int pos, int v) => BinaryPrimitives.WriteInt32BigEndian(save.Body.AsSpan(pos),v);
-    static string Label(uint hash) => Labels.GetValueOrDefault(hash) ?? ItemCatalog.Find(hash)?.Text
-        ?? ItemCatalog.Find(hash)?.Name ?? hash.ToString("X8");
+    static readonly Dictionary<uint,string> Book = Tables.Lines("Book")
+        .ToDictionary(line=>Convert.ToUInt32(line[..8],16),line=>Tables.Pretty(line[9..]));
+    static string Label(uint hash) => Book.GetValueOrDefault(hash) ?? Tables.Items.GetValueOrDefault(hash)
+        ?? Codes.GetValueOrDefault(hash) ?? hash.ToString("X8");
     public void Set(string key, JsonNode value) => setters[key](value);
     public GameFields(SaveFile s)
     {
@@ -167,7 +157,7 @@ sealed class GameFields
                 string label = Label(hash);
                 if (type == "Weapon")
                 {
-                    if (!Labels.TryGetValue(hash,out var gun) || !gun.StartsWith("WEAPON_",StringComparison.Ordinal)) continue;
+                    if (!Tables.Items.TryGetValue(hash,out var gun) || !gun.StartsWith("WEAPON_",StringComparison.Ordinal)) continue;
                     foreach (var field in new[]{"Degradation","Rust","Soot","Dirt"})
                         if (Member(st,field,7) is int delta) Real($"weapons.{group.Key:X16}.{field}",row+delta,label,0,1);
                     continue;

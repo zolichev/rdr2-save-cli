@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Text.Json.Nodes;
-using Rdr2Save.Core;
+using Slot;
 
 // Low-level, explicitly selected editor. Never accept user-supplied byte offsets.
 // Only expose non-overlapping scalar leaves described by the section's own PSCH.

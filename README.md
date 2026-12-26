@@ -4,7 +4,7 @@
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
-**Windows x64**. Extract the entire archive and open PowerShell in the folder containing `rdr2-save.exe`. The .NET runtime and a separate Universal Save Editor CLI process are bundled. On first run .NET extracts components to its local cache. The program checks the helper's SHA-256 and runs it against temporary copies. It opens no game or editor windows and downloads no dependencies at runtime.
+**Windows x64**. Extract the archive and open PowerShell 7 next to `rdr2-save.exe`. Run `.\install-codec.ps1` once to download and verify Universal Save Editor v1.0.1. The CLI includes .NET. The codec is installed separately. See [offline installation](DEPENDENCIES.md).
 
 ## Get started
 
@@ -84,11 +84,11 @@ $target = '.\examples\target.json'
 
 The target can hold `completedMissions` at the root, under `result`, or under `snapshot` in a full export. `score` is the sum of missing and extra codes, lower is better. The `story` sort minimizes extra story missions, then missing story missions, then total score. Grouping depends on the catalog. Ranking ignores mission order, active scripts, partial progress and the percentage in the title.
 
-**Limits**. Editing medals cannot start, finish, roll back or insert a quest line. The regular editor preserves mission history. Ungraded entries support reading and comparison. Completed graded missions can have editable objectives. In tests XB36Hazard 0.4.1.0 displayed the expected medals but some objective checkmarks disagreed with the list read by Core. Test in a separate game slot, then save and reload. Ranks alone do not ensure rewards. Compendium flags do not grant inventory items. Game state can depend on multiple scripts.
+**Limits**. Editing medals cannot start, finish, roll back or insert a quest line. The regular editor preserves mission history. Ungraded entries support reading and comparison. Completed graded missions can have editable objectives. In tests XB36Hazard 0.4.1.0 displayed the expected medals but some objective checkmarks disagreed with the list read by the CLI. Test in a separate game slot, then save and reload. Ranks alone do not ensure rewards. Compendium flags do not grant inventory items. Game state can depend on multiple scripts. Some names use identifier fallbacks. Re-export older saves before editing because snapshot labels and available keys have changed.
 
 ## Build and test (source repository only)
 
-Install Git, PowerShell 7 and .NET SDK 10. Run `.\build.ps1`. The script uses a pinned sibling checkout at `..\RDR2SaveEditor` or fetches one under `tools`. Override the location with `-CoreRepo`. A fresh build needs GitHub and NuGet. See [dependencies and distribution](DEPENDENCIES.md).
+Install PowerShell 7 and .NET SDK 10. Run `.\build.ps1`. A fresh build needs NuGet. Install the external codec before running integration tests. See [dependencies](DEPENDENCIES.md).
 
 ```powershell
 .\build.ps1
