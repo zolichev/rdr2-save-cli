@@ -1,14 +1,14 @@
 # RDR2 Save CLI
 
-[English](README.en.md) · [Справочник JSON](docs/format.ru.md) · [Для агентов](AGENTS.md) · [Схема](schema/document.json)
+[Русский](README.ru.md) · [JSON reference](docs/format.en.md) · [Agent guide](AGENTS.md) · [Schema](schema/document.json)
 
-Консольная утилита для сюжетных PC-сохранений Red Dead Redemption 2 (`SRDR3xxxx`, RSAV v3). Читает слоты, сравнивает пройденные миссии с выгрузкой Rockstar, редактирует цели, медали и данные персонажа. Не работает с Red Dead Online, контейнерами PS4 и файлами профиля.
+A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
-**Запуск на Windows x64**. Для локальной сборки нужен только `dist\rdr2-save.exe`. Игра и графический редактор не запускаются. Среда .NET и отдельный консольный процесс Universal Save Editor упакованы внутрь. При первом запуске .NET распакует компоненты в локальный кэш. CLI проверяет SHA-256 компонента и вызывает его на временных копиях. Входные файлы доступны только для чтения. Во время обычной работы загрузки зависимостей нет.
+**Windows x64**. Copy `dist\rdr2-save.exe` to run the local build. The .NET runtime and a separate Universal Save Editor CLI process are bundled. On first run .NET extracts components to its local cache. The program checks the helper's SHA-256 and runs it against temporary copies. It opens no game or editor windows and downloads no dependencies at runtime.
 
-## Первый запуск
+## Get started
 
-Работайте с копией слота в отдельной папке. В примерах ниже PowerShell 7 запускается из корня репозитория. Все пути вывода должны быть свободны, родительские папки должны существовать.
+Work on a copy of a slot. The examples use PowerShell 7 from the repository root. Output paths must be new and their parent directories must exist.
 
 ```powershell
 $cli = '.\dist\rdr2-save.exe'
@@ -22,16 +22,16 @@ $save = '..\restore\SRDR30011'
 (Get-FileHash $save).Hash -eq (Get-FileHash .\copy.sav).Hash
 ```
 
-`verify` действительно пересобирает файл и сравнивает все байты. Импорт без изменений возвращает исходные байты. Для изменения полного экспорта отредактируйте только `values`. Проверка `validate` возвращает план изменений и хеш результата без записи. Полный JSON содержит весь сейв. Храните его локально и не добавляйте в Git.
+`verify` rebuilds the save and compares every byte. An unchanged import returns the exact source bytes. Edit only `values` in a full export. `validate` previews changes and the resulting hash without writing a save. The JSON contains the entire save. Keep it private and out of Git.
 
-## Небольшой патч
+## Small patch
 
-В примере скрипт выбирает уже пройденную миссию с доступными целями. Значение `gold` заполняет список целей. Если они уже выполнены и медаль золотая, план пуст.
+This selects a completed mission with an editable checklist. `gold` fills all objectives. If both the medal and the list already match, the change list is empty.
 
 ```powershell
 $report = & $cli missions $save | ConvertFrom-Json
 $m = $report.missions | Where-Object editable | Select-Object -First 1
-if (!$m) { throw 'Нет доступной миссии' }
+if (!$m) { throw 'No editable mission' }
 $patch = @{
     format = 'rdr2-patch/v1'
     sourceSha256 = $report.sha256
@@ -39,37 +39,37 @@ $patch = @{
 }
 $patch | ConvertTo-Json -Depth 10 | Set-Content .\edit.json -Encoding utf8
 & $cli plan $save .\edit.json
-if ($LASTEXITCODE) { throw 'Проверка не прошла' }
+if ($LASTEXITCODE) { throw 'Invalid plan' }
 & $cli apply $save .\edit.json .\edited.sav
 & $cli verify .\edited.sav
 & $cli missions .\edited.sav $m.code
 ```
 
-## Команды
+## Commands
 
-| Команда | Результат |
+| Command | Result |
 |---|---|
-| `info SAVE` | SHA-256, заголовок, время, баланс, честь, количество миссий и предметов |
-| `verify SAVE` | Контрольные суммы, чтение и побайтная проверка пересборки |
-| `catalog` | Справочник кодов, названий, категорий и глав |
-| `missions SAVE [CODE или KIND]` | Записи пройденных заданий, медали и цели. Без фильтра возвращает все записи |
-| `compare SAVE TARGET.json` | Совпадения, отсутствующие и лишние коды |
-| `rank DIR TARGET.json [story]` | Рекурсивный поиск `SRDR3xxxx` и `.bak`, группировка дубликатов, рейтинг и ошибки чтения |
-| `review SAVE ROCKSTAR.json [NEW_PATCH.json]` | Сравнение рангов, карточек и известных счётчиков животных. Опциональный патч только повышает ранги и отмечает недостающие карточки |
-| `encounters SAVE` | Счётчики случайных встреч |
-| `inventory SAVE` | Все доступные записи инвентаря, владельцы, слоты и количества |
-| `fields SAVE [PREFIX]` | Значения и пределы редактирования. Префикс чувствителен к регистру, например `book.Animal.`, `horses.` или `challenges.` |
-| `stats SAVE` | Целочисленная статистика с хешами, включая неизвестные имена |
-| `export SAVE NEW.json` | Полный автономный JSON |
-| `validate FULL.json` и `import FULL.json NEW_SAVE` | Проверка или запись полного документа |
-| `plan SAVE PATCH.json` и `apply SAVE PATCH.json NEW_SAVE` | Проверка или запись патча |
-| `sections SAVE [NAME]` | Перечень секций или схема и блоки выбранной секции |
-| `section-export SAVE NAME NEW.json` | Экспериментальный экспорт скалярных полей одной секции |
-| `section-plan SAVE SECTION.json` и `section-import SAVE SECTION.json NEW_SAVE` | Проверка или запись секции без проверки игровых зависимостей |
+| `info SAVE` | SHA-256, title, time, cash, honor and counts |
+| `verify SAVE` | Check checksums, parse, rebuild and compare bytes |
+| `catalog` | Known mission codes, titles, categories and chapters |
+| `missions SAVE [CODE or KIND]` | Recorded missions, medals and objectives. Omit the filter for all records |
+| `compare SAVE TARGET.json` | Shared count, missing and extra mission codes |
+| `rank DIR TARGET.json [story]` | Scan `SRDR3xxxx` and `.bak` recursively, group identical copies and report errors |
+| `review SAVE ROCKSTAR.json [NEW_PATCH.json]` | Compare challenge ranks, cigarette cards and recognized animal counters. Optional patch increases ranks and marks missing cards only |
+| `encounters SAVE` | Random encounter counts |
+| `inventory SAVE` | Inventory records, parents, slots and quantities |
+| `fields SAVE [PREFIX]` | Current values and write limits. Prefixes like `book.Animal.`, `horses.` and `challenges.` are case-sensitive |
+| `stats SAVE` | Integer stat records with hashes, including unknown names |
+| `export SAVE NEW.json` | Self-contained JSON |
+| `validate FULL.json` and `import FULL.json NEW_SAVE` | Preview or write a full document |
+| `plan SAVE PATCH.json` and `apply SAVE PATCH.json NEW_SAVE` | Preview or write a patch |
+| `sections SAVE [NAME]` | List sections or inspect the selected schema and blocks |
+| `section-export SAVE NAME NEW.json` | Experimental scalar export of one section |
+| `section-plan SAVE SECTION.json` and `section-import SAVE SECTION.json NEW_SAVE` | Preview or write that section without checking game-specific dependencies |
 
-`--help` и `--version` также возвращают JSON. Код 0 означает успех. Код 1 сопровождается JSON в stderr. Для `rank` обязательно проверяйте `errors`. Пустой результат фильтра не считается ошибкой.
+`--help` and `--version` also return JSON. Exit 0 means success. On exit 1 read the JSON error on stderr. Inspect `errors` separately for `rank`. An empty filter result is valid.
 
-## Сюжет и побочные задания
+## Story and side missions
 
 ```powershell
 $target = '..\analysis\target.json'
@@ -79,13 +79,13 @@ $target = '..\analysis\target.json'
 & $cli plan $save .\suggestion.json
 ```
 
-Поддерживаются `completedMissions` в корне, под `result` и в `snapshot` полного экспорта. `score` равен сумме отсутствующих и лишних кодов. Меньше лучше. Режим `story` сначала минимизирует число лишних сюжетных миссий, затем пропущенных сюжетных миссий, затем общий `score`. Классификация зависит от каталога. Порядок заданий, активные скрипты, промежуточный прогресс и процент в заголовке в рейтинг не входят.
+The target can hold `completedMissions` at the root, under `result`, or under `snapshot` in a full export. `score` is the sum of missing and extra codes, lower is better. The `story` sort minimizes extra story missions, then missing story missions, then total score. Grouping depends on the catalog. Ranking ignores mission order, active scripts, partial progress and the percentage in the title.
 
-**Ограничения**. Нельзя начать, завершить, откатить или добавить сюжетную линию одной записью о медали. CLI сохраняет состав истории. Для миссий без оценивания доступны чтение и сравнение. Для уже пройденных оцениваемых заданий можно менять список выполненных целей. XB36Hazard 0.4.1.0 в тестах верно показал медали, но его галочки целей иногда расходились со списком, прочитанным Core. Подтвердите результат в игре на отдельном слоте, затем пересохраните и загрузите снова. Ранги не гарантируют выдачу наград. Отметки энциклопедии не добавляют предметы в сумку. Состояние заданий и мира может зависеть от нескольких скриптов.
+**Limits**. Editing medals cannot start, finish, roll back or insert a quest line. The regular editor preserves mission history. Ungraded entries support reading and comparison. Completed graded missions can have editable objectives. In tests XB36Hazard 0.4.1.0 displayed the expected medals but some objective checkmarks disagreed with the list read by Core. Test in a separate game slot, then save and reload. Ranks alone do not ensure rewards. Compendium flags do not grant inventory items. Game state can depend on multiple scripts.
 
-## Сборка и тесты
+## Build and test
 
-Нужны Git, PowerShell 7 и .NET SDK 10. Из корня выполните `.\build.ps1`. Скрипт использует соседний клон `..\RDR2SaveEditor` с закреплённой ревизией либо скачивает её в `tools`. Альтернативный путь задаёт `-CoreRepo`. Для первой сборки нужен доступ к GitHub и NuGet. Зависимости и условия распространения описаны в [DEPENDENCIES.md](DEPENDENCIES.md).
+Install Git, PowerShell 7 and .NET SDK 10. Run `.\build.ps1`. The script uses a pinned sibling checkout at `..\RDR2SaveEditor` or fetches one under `tools`. Override the location with `-CoreRepo`. A fresh build needs GitHub and NuGet. See [dependencies and distribution](DEPENDENCIES.md).
 
 ```powershell
 .\build.ps1
@@ -93,4 +93,4 @@ node tests/integration.mjs ..\work\game-resave\SRDR30009
 node tests/sections.mjs ..\work\game-resave\SRDR30009
 ```
 
-Для тестов использовался Node.js 24. Нужен собственный PC-сейв с кошельком, миссией с двумя или более целями и редактируемым предметом. Тесты работают во временной папке. Образцы сейвов не входят в репозиторий.
+Tests were run with Node.js 24. Provide your own PC save with a wallet, a mission with at least two objectives and an editable stack. Tests use temporary directories. The repository excludes game saves.

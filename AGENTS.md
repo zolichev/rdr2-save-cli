@@ -1,6 +1,6 @@
 # RDR2 Save CLI — agent workflow / порядок работы агента
 
-[RU](README.md) · [EN](README.en.md) · [JSON RU](docs/format.ru.md) · [JSON EN](docs/format.en.md)
+[RU](README.ru.md) · [EN](README.md) · [JSON RU](docs/format.ru.md) · [JSON EN](docs/format.en.md)
 
 ## Русский
 

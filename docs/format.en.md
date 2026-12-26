@@ -1,6 +1,6 @@
 # JSON contract v1
 
-[Commands](../README.en.md) · [Русский](format.ru.md) · [JSON Schema](../schema/document.json) · [Section JSON Schema](../schema/section.json) · [Example patch](../examples/patch.json)
+[Commands](../README.md) · [Русский](format.ru.md) · [JSON Schema](../schema/document.json) · [Section JSON Schema](../schema/section.json) · [Example patch](../examples/patch.json)
 
 Use UTF-8. Keys are case-sensitive. Avoid comments, trailing commas, duplicate keys, quoted numbers and null edits. Hashes and IDs use uppercase hex strings with leading zeroes. Money uses whole cents. Decimals use a point. Input limits are 32 MiB for JSON and 16 MiB for a save. The schema validates document shape. The CLI additionally checks keys and limits against the exact source save.
 
