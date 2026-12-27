@@ -73,6 +73,30 @@ Replace the example digest and choose only codes found in the current export.
 
 `review` accepts Rockstar `challengeRanks`, `cigCards`, `animals` and optional `challengeProgress` at the root or inside `result`. `additions` includes only rank increases and missing card flags. `conflicts` lists higher current values. `unmatched` lists missing fields. Partial challenges and differences between existing animal counters are informational. Zeroes from the account do not overwrite local stats.
 
+## Quest research
+
+`quests SAVE [CODE|KIND]` reads the S001 script table independently of the CODE mission history. Output includes `sha256`, total `slots`, `unique` nonzero hashes, excluded duplicate hashes in `ambiguous` and filtered `quests[]`. Each row includes `code`, `kind`, an eight-digit `hash`, raw `script` values and `history[]` with `resultCode` and `timestamp`. Unknown codes appear as hashes. An empty array means no matching unambiguous entry. History-only events are available through `missions`.
+
+The script fields `flags`, `state`, `count`, `aux1`, `aux2` and `stamp` are signed integers in storage order, with the hash stored before the stamp. Their labels are provisional. Treat the stamp as an opaque game value. Observed states include 0, 1 and 5. Some records with 5 have no matching result. A recorded step can also be the start of a longer quest line.
+
+`quest-diff BEFORE AFTER` returns both hashes, `changed[]` with `code`, `from`, `to` and lists of unique codes found on just one side (`onlySource`, `onlyTarget`). It compares matching S001 rows and their history. Check items with `inventory` separately.
+
+```powershell
+$before = '.\saves\before'
+$after = '.\saves\after'
+& $cli quests $before Stranger
+& $cli quests $after RCAL11
+& $cli quest-diff $before $after
+& $cli quest-plan $before $after RCAL11
+& $cli quest-import $before $after RCAL11 .\trial.sav
+& $cli verify .\trial.sav
+& $cli quest-diff $before .\trial.sav
+```
+
+**Experimental transfer** supports the initial recorded step of `RCAL11` or `RRTL1`. Save immediately before the conversation and again after it. Use the same playthrough. The donor must have the same prior history hashes and timestamps plus exactly the selected result (raw code 3). The CLI checks the observed script transition from state 1 to 5, copies count and stamp, appends the history result and updates stat `2E1BCB86`. For `RCAL11` it also creates four gunslinger photographs with fresh IDs. It leaves the original title, clock and other script rows alone. It does not reproduce all world changes or later quest steps.
+
+Compare `sourceSha256`, `donorSha256`, `sha256` and `changes` between plan and import. The output must be new. Use a disposable slot and test the journal, markers and next interaction before and after a game save and reload. A byte round trip alone cannot establish gameplay behavior.
+
 ## Equipment and map
 
 These experimental commands work on copies of PC story saves. Test loading, saving and reloading in the game. A successful `verify` checks the file format and byte round trip only.

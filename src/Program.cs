@@ -28,7 +28,9 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.2 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.3 | PC Story Mode | all successful commands return JSON
+        quests SAVE [CODE|KIND] | quest-diff SAVE OTHER
+        quest-plan SAVE DONOR CODE | quest-import SAVE DONOR CODE NEW_SAVE (experimental, RCAL11 or RRTL1)
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
         compare SAVE TARGET.json | rank DIRECTORY TARGET.json [story]
         fields SAVE [PREFIX] | stats SAVE | inventory SAVE | sections SAVE [NAME]
@@ -114,9 +116,28 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.2.0" };
+        if (args is ["--version"]) return new { version = "1.3.0" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
+        if (args is ["quests",_] or ["quests",_,_] or ["quest-diff",_,_] or
+            ["quest-plan",_,_,_] or ["quest-import",_,_,_,_])
+        {
+            var source=Load(args[1]);
+            var sourceSha256=Codec.Digest(source);
+            var save=codec.Read(source);
+            var quests=new Quests(save);
+            if (args[0]=="quests") return quests.View(sourceSha256,args.ElementAtOrDefault(2));
+            var donor=Load(args[2]);
+            var donorSha256=Codec.Digest(donor);
+            var other=new Quests(codec.Read(donor));
+            if (args[0]=="quest-diff") return quests.Diff(other,sourceSha256,donorSha256);
+            var changes=quests.Import(other,args[3],sourceSha256);
+            var result=codec.Encode(source,save);
+            var output=args.ElementAtOrDefault(4);
+            if (output!=null) WriteNew(output,result);
+            return new { output,sourceSha256,donorSha256,sha256=Codec.Digest(result),bytes=result.Length,changes,
+                experimental=true,warning="Partial stage transfer only. Check the log, markers and next interaction in game." };
+        }
         if (args is ["weapon-plan",_,_,_] or ["weapon-import",_,_,_,_])
         {
             var source=Load(args[1]);

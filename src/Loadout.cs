@@ -129,6 +129,24 @@ sealed class Loadout
         Insert(additions);
     }
 
+    public void AddPhotographs(Loadout donor,string sha,List<object> changes)
+    {
+        var additions=new List<Entry>();
+        foreach (int i in new[]{1,2,3,5})
+        {
+            string name=$"DOCUMENT_GUNSLINGER_{i}_NOTE";
+            var matches=donor.Existing(name);
+            if (Existing(name).Length!=0 || matches.Length!=1 ||
+                matches[0] is not { Type:Generic, Quantity:1 } || matches[0].Data[32]!=0)
+                throw new InvalidDataException($"Expected one new unmodified donor photograph: {name}.");
+            var row=Create(Generic,NewId($"{sha}/{name}"),character);
+            matches[0].Data.AsSpan(24).CopyTo(row.Data.AsSpan(24));
+            additions.Add(row);
+            changes.Add(new {path="documents."+name,from=0,to=1,id=row.Id.ToString("X16")});
+        }
+        Insert(additions);
+    }
+
     IEnumerable<Entry> Weapons => main.Where(r=>r.Type==Weapon && r.Parent==carried);
     IEnumerable<Entry> Tree(Entry root)
     {

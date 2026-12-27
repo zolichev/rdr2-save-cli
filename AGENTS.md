@@ -4,6 +4,8 @@
 
 ## Русский
 
+Для исследования заданий сравни `quests SAVE CODE`, `missions SAVE CODE` и `quest-diff BEFORE AFTER`. Поле `script.state` само по себе не доказывает прохождение. Для эксперимента с `RCAL11` или `RRTL1` нужны два последовательных сохранения одного прохождения. Сверь хеши и список правок между `quest-plan` и `quest-import`, затем запусти `verify` и `quest-diff` с результатом. Проверь в игре журнал, маркер и следующую встречу после перезагрузки. Без этой проверки сообщай только об изменениях данных.
+
 Для чтения сейвов требуется отдельный Universal Save Editor 1.0.1 x64. Инструкции в [DEPENDENCIES.md](DEPENDENCIES.md). Для старых экспортов заново выполни `export`. Если показан только идентификатор, не придумывай название или условия цели.
 
 В 1.2 операции с сумкой, картой и переносом оружия экспериментальные. Для `addItems` бери только строки `supplies` с `canAdd=true`. Если стопка есть, используй её ID в `stacks`. Применяй `revealMap: true` только по прямому запросу открыть всю карту. Для переноса оружия запроси `weapons` у обоих сейвов. Сверь `sourceSha256`, `donorSha256`, `sha256` и `changes` у `weapon-plan` и `weapon-import`. После записи заново прочитай нужный раздел. Не переноси выводы из энциклопедии на инвентарь, ход заданий или видимость карты. [Подробности](docs/format.ru.md#снаряжение-и-карта)
@@ -17,6 +19,8 @@
 7. `section-*` предназначен для экспериментов на копиях. Не определяй назначение полей по единственному совпадению. При отсутствии доказательств сохрани данные и отметь неопределённость.
 
 ## English
+
+For quest research compare `quests SAVE CODE`, `missions SAVE CODE` and `quest-diff BEFORE AFTER`. Never infer completion from `script.state` alone. Experimental `RCAL11` and `RRTL1` transfers require consecutive saves from one playthrough. Match hashes and changes between `quest-plan` and `quest-import`, then use `verify` and `quest-diff` on the result. Check the log, marker and next interaction in game after reloading. Report only file changes until then.
 
 Save commands require Universal Save Editor 1.0.1 x64 installed separately. See [DEPENDENCIES.md](DEPENDENCIES.md). Re-export older documents. When only an ID is available, avoid guessing names or objective requirements.
 

@@ -77,6 +77,31 @@ static class Missions
         return rows.ToArray();
     }
     public static Medal GradeObjectives(int count,int all)=>count==all?Medal.Gold:count*2<all?Medal.Bronze:Medal.Silver;
+    public static void AppendResult(SaveFile s,MissionEntry entry)
+    {
+        const uint owner=0x8abd2499, array=0xdcf649e3;
+        static int Descriptor(Pso p)
+        {
+            if (p.FindField(owner,array) is not { Type:13, Offset:16 } || p.Structs[owner].Length!=32)
+                throw new InvalidDataException("Unsupported history descriptor.");
+            return p.Instances(owner).Single()+16;
+        }
+        var p=s.Code();
+        int d=Descriptor(p);
+        var ptr=Link.Read(s,d);
+        var pool=ptr.Resolve(p,12);
+        int n=entry.Index;
+        if (n is <1 or >=65535 || ptr.Offset!=0 || pool.StructHash!=Result || pool.Length!=n*12 ||
+            s.Int(d+8)!=((n<<16)|n) || p.Structs[Result].Length!=12 ||
+            p.FieldOffset(Result,Identifier)!=0 || p.FieldOffset(Result,Grade)!=4 || p.FieldOffset(Result,0x4ca303aa)!=8)
+            throw new InvalidDataException("Unsupported history array.");
+        int at=s.Append(p,pool,12);
+        s.Put(at,(int)entry.Hash);
+        s.Put(at+4,(int)entry.Medal);
+        s.Put(at+8,(int)entry.Timestamp);
+        n++;
+        s.Put(Descriptor(s.Code())+8,(n<<16)|n);
+    }
     public static void SetObjectives(SaveFile s,MissionEntry row,uint[] chosen){
         var p=s.Code();
         if(!row.HasMedal||row.Objectives.Length==0)throw new InvalidDataException("Mission cannot be graded");
