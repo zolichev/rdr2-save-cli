@@ -4,6 +4,8 @@
 
 ## Русский
 
+При сравнении `RCAL11` проверяй также `observed` из S000 и S003. Для переноса изменения после чтения фото Эммета ожидается единственная правка `quests.RCAL11.observed.photo` с 0 на 2 при неизменной истории. Не обобщай это значение на другие фотографии.
+
 Для исследования заданий сравни `quests SAVE CODE`, `missions SAVE CODE` и `quest-diff BEFORE AFTER`. Поле `script.state` само по себе не доказывает прохождение. Для эксперимента с `RCAL11` или `RRTL1` нужны два последовательных сохранения одного прохождения. Сверь хеши и список правок между `quest-plan` и `quest-import`, затем запусти `verify` и `quest-diff` с результатом. Проверь в игре журнал, маркер и следующую встречу после перезагрузки. Без этой проверки сообщай только об изменениях данных.
 
 Для чтения сейвов требуется отдельный Universal Save Editor 1.0.1 x64. Инструкции в [DEPENDENCIES.md](DEPENDENCIES.md). Для старых экспортов заново выполни `export`. Если показан только идентификатор, не придумывай название или условия цели.
@@ -19,6 +21,8 @@
 7. `section-*` предназначен для экспериментов на копиях. Не определяй назначение полей по единственному совпадению. При отсутствии доказательств сохрани данные и отметь неопределённость.
 
 ## English
+
+For `RCAL11` also inspect `observed` from S000 and S003. Transferring the change after inspecting Emmet's photo should produce only `quests.RCAL11.observed.photo` from 0 to 2 with unchanged history. Avoid extrapolating this value to other photographs.
 
 For quest research compare `quests SAVE CODE`, `missions SAVE CODE` and `quest-diff BEFORE AFTER`. Never infer completion from `script.state` alone. Experimental `RCAL11` and `RRTL1` transfers require consecutive saves from one playthrough. Match hashes and changes between `quest-plan` and `quest-import`, then use `verify` and `quest-diff` on the result. Check the log, marker and next interaction in game after reloading. Report only file changes until then.
 

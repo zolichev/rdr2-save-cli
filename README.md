@@ -16,9 +16,9 @@ The script downloads the codec and verifies its SHA-256. The CLI includes .NET. 
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
-### New in 1.3.0
+### New in 1.3.1
 
-Inspect the S001 script table alongside mission history and compare two saves. Experimental transfer supports a single recorded step of `RCAL11` or `RRTL1` from the same playthrough. The donor must have exactly one additional result. This does not guarantee working markers or a playable next stage. [Quest examples and limits](docs/format.en.md#quest-research)
+Inspect S001 and mission history with `quests` and `quest-diff`. For `RCAL11` these commands also show four fields from S000 and S003. Experimental transfer supports the first recorded step of `RCAL11` or `RRTL1` from the same playthrough. A separate transfer copies the field change observed after reading Emmet Granger's photograph. Test markers and quest progression in the game. [Quest examples and limits](docs/format.en.md#quest-research)
 
 ### Equipment and map
 
@@ -128,7 +128,7 @@ Tests were run with Node.js 24. Provide your own PC save with a wallet, a missio
 
 The loadout test needs an early slot with some fog, a supported stack and space for at least one missing item in each supply category. The second slot must have a supported firearm missing from the first.
 
-To test a matched quest pair, run `node tests/quests.mjs BEFORE AFTER RCAL11` or substitute `RRTL1`. See the donor requirements above.
+To test a matched quest pair, run `node tests/quests.mjs BEFORE AFTER RCAL11`. Optionally append a third save taken after inspecting the photograph. For the other quest use `node tests/quests.mjs BEFORE AFTER RRTL1`.
 
 ## License
 

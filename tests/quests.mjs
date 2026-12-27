@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../dist/rdr2-save.exe', import.meta.url));
-const [, , before, after, code] = process.argv;
+const [, , before, after, code, inspected] = process.argv;
 if (!after || !['RCAL11','RRTL1'].includes(code)) throw Error('Expected BEFORE AFTER RCAL11|RRTL1');
 const a=resolve(before), b=resolve(after);
 const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex').toUpperCase();
@@ -25,7 +25,7 @@ try {
   assert.equal(call('verify',a).sha256,src);
   assert.equal(call('verify',b).sha256,donor);
   const old=call('quests',a,code).quests[0], next=call('quests',b,code).quests[0];
-  assert.equal(old.script.state,1);
+  assert.ok(old.script.state===1 || code==='RCAL11' && old.script.state===0);
   assert.deepEqual(old.history,[]);
   assert.equal(next.script.state,5);
   assert.equal(next.history.length,1);
@@ -63,6 +63,24 @@ try {
   assert.equal(edited.snapshot.missions.at(-1).code,code);
   assert.deepEqual(edited.snapshot.encounters,initial.snapshot.encounters);
   assert.equal(call('validate',join(dir,digest(copy)+'.json')).sha256,preview.sha256);
+  if (inspected) {
+    assert.equal(code,'RCAL11');
+    const c=resolve(inspected), cHash=digest(c), photo=join(dir,'photo');
+    const read=call('quests',c,code).quests[0];
+    assert.deepEqual(read,{...next,observed:{...next.observed,photo:2}});
+    assert.equal(next.observed.photo,0);
+    const plan=call('quest-plan',b,c,code);
+    assert.deepEqual(plan.changes,[{path:'quests.RCAL11.observed.photo',from:0,to:2}]);
+    assert.deepEqual(call('quest-import',b,c,code,photo),{...plan,output:photo});
+    assert.equal(call('verify',photo).sha256,plan.sha256);
+    assert.deepEqual(call('quest-diff',b,photo).changed,[{code,from:next,to:read}]);
+    assert.deepEqual(inv(photo),inv(b));
+    assert.deepEqual(doc(photo).snapshot,doc(b).snapshot);
+    assert.equal(call('quest-plan',copy,c,code).sha256,call('quest-plan',a,c,code).sha256);
+    run(false,'quest-import',photo,c,code,invalid);
+    run(false,'quest-import',c,b,code,invalid);
+    assert.equal(digest(c),cHash);
+  }
   run(false,'quest-import',a,b,code,copy);
   for(const args of [[b,a,code],[a,a,code],[copy,b,code],[a,b,'ODR4']])
     run(false,'quest-import',...args,invalid);

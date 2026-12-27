@@ -28,7 +28,7 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.3 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.3.1 | PC Story Mode | all successful commands return JSON
         quests SAVE [CODE|KIND] | quest-diff SAVE OTHER
         quest-plan SAVE DONOR CODE | quest-import SAVE DONOR CODE NEW_SAVE (experimental, RCAL11 or RRTL1)
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
@@ -116,7 +116,7 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.3.0" };
+        if (args is ["--version"]) return new { version = "1.3.1" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
         if (args is ["quests",_] or ["quests",_,_] or ["quest-diff",_,_] or

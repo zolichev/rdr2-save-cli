@@ -10,6 +10,7 @@ sealed class Quests
     record Script(int Flags,int State,int Count,int Aux1,int Aux2,uint Hash,int Stamp);
     record Result(int ResultCode,uint Timestamp);
     readonly SaveFile save;
+    readonly Gunslinger? gunslinger;
     readonly MissionEntry[] history;
     readonly Dictionary<uint,(int at,Script script)> rows=[];
     readonly HashSet<uint> ambiguous=[];
@@ -18,6 +19,7 @@ sealed class Quests
     public Quests(SaveFile s)
     {
         save=s;
+        gunslinger=Gunslinger.Find(s);
         history=Missions.Read(s);
         var section=s.Sections.SingleOrDefault(x=>x.Name=="S001") ??
             throw new InvalidDataException("Missing S001 quest data.");
@@ -54,8 +56,10 @@ sealed class Quests
     object Data(uint hash)
     {
         var r=rows[hash].script;
-        return new { code=Code(hash),kind=Kind(hash),hash=hash.ToString("X8"),
+        var data=new { code=Code(hash),kind=Kind(hash),hash=hash.ToString("X8"),
             script=new { r.Flags,r.State,r.Count,r.Aux1,r.Aux2,r.Stamp },history=Results(hash) };
+        if (hash!=Gunslinger.Hash) return data;
+        return new {data.code,data.kind,data.hash,data.script,data.history,observed=gunslinger?.Read()};
     }
     public object View(string sha256,string? filter)
     {
@@ -67,7 +71,9 @@ sealed class Quests
     public object Diff(Quests other,string sourceSha256,string targetSha256)
     {
         var changed=rows.Keys.Intersect(other.rows.Keys).Where(h=>rows[h].script!=other.rows[h].script ||
-            !Results(h).SequenceEqual(other.Results(h))).Select(h=>new {code=Code(h),from=Data(h),to=other.Data(h)});
+            !Results(h).SequenceEqual(other.Results(h)) ||
+            h==Gunslinger.Hash && gunslinger?.Read()!=other.gunslinger?.Read())
+            .Select(h=>new {code=Code(h),from=Data(h),to=other.Data(h)});
         return new {sourceSha256,targetSha256,changed,
             onlySource=rows.Keys.Except(other.rows.Keys).Select(Code),
             onlyTarget=other.rows.Keys.Except(rows.Keys).Select(Code)};
@@ -87,9 +93,27 @@ sealed class Quests
             throw new InvalidDataException("Missing or ambiguous quest.");
         var a=old.script;
         var b=next.script;
-        if (a is not { State:1, Count:0, Stamp:-15, Aux1:0, Aux2:0 } ||
+        var changes=new List<object>();
+        if (hash==Gunslinger.Hash)
+        {
+            if (gunslinger==null || other.gunslinger==null || a.Flags!=688968)
+                throw new InvalidDataException("Unsupported RCAL11 data.");
+            // Reading the back of a photograph can leave S001 and history unchanged.
+            if (a==b && a is {State:5,Count:1,Stamp:>0})
+            {
+                if (history.Length!=other.history.Length || history.Length==0 || history[^1].Hash!=hash ||
+                    history.Where((r,i)=>r.Hash!=other.history[i].Hash || r.Timestamp!=other.history[i].Timestamp ||
+                        r.Medal!=other.history[i].Medal).Any() ||
+                    !new Loadout(save).HasPhotographs() || !new Loadout(other.save).HasPhotographs())
+                    throw new InvalidDataException("Expected matching RCAL11 histories and all four photographs.");
+                gunslinger.Transfer(other.gunslinger.Read(),true,changes);
+                return changes;
+            }
+        }
+        if ((a.State!=1 && !(hash==Gunslinger.Hash && a.State==0)) ||
+            a is not { Count:0, Stamp:-15, Aux1:0, Aux2:0 } ||
             b is not { State:5, Count:1, Stamp:>0 } || b!=(a with { State=5, Count=1, Stamp=b.Stamp }))
-            throw new InvalidDataException("Expected an observed S001 transition from 1 to 5 with matching flags.");
+            throw new InvalidDataException("Unsupported S001 transition or mismatched flags.");
         if (history.Length==0 || history.Any(r=>r.Hash==hash) || other.history.Length!=history.Length+1 ||
             history.Where((r,i)=>r.Hash!=other.history[i].Hash || r.Timestamp!=other.history[i].Timestamp).Any() ||
             other.history[^1].Hash!=hash || other.history[^1].Medal!=Medal.Bronze ||
@@ -97,7 +121,7 @@ sealed class Quests
             save.Id(LastOffset(save))!=history[^1].Hash || other.save.Id(LastOffset(other.save))!=hash)
             throw new InvalidDataException("Expected donor with identical prior mission IDs and timestamps plus one matching result.");
 
-        var changes=new List<object>();
+        if (hash==Gunslinger.Hash) gunslinger!.Transfer(other.gunslinger!.Read(),false,changes);
         save.Put(old.at+8,b.State);
         save.Put(old.at+16,b.Count);
         save.Put(old.at+48,b.Stamp);
@@ -110,7 +134,8 @@ sealed class Quests
             new Loadout(save).AddPhotographs(new Loadout(other.save),sha,changes);
 
         var check=new Quests(save);
-        if (check.rows.Count!=rows.Count || rows.Any(kv=>check.rows[kv.Key].script!=(kv.Key==hash?b:kv.Value.script)) ||
+        if (hash==Gunslinger.Hash && check.gunslinger?.Read()!=other.gunslinger?.Read() ||
+            check.rows.Count!=rows.Count || rows.Any(kv=>check.rows[kv.Key].script!=(kv.Key==hash?b:kv.Value.script)) ||
             check.history.Length!=other.history.Length || check.history.Where((r,i)=>
                 r.Hash!=other.history[i].Hash || r.Timestamp!=other.history[i].Timestamp ||
                 r.Medal!=(i<history.Length?history[i].Medal:other.history[i].Medal)).Any() ||

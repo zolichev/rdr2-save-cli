@@ -93,7 +93,11 @@ $after = '.\saves\after'
 & $cli quest-diff $before .\trial.sav
 ```
 
-**Experimental transfer** supports the initial recorded step of `RCAL11` or `RRTL1`. Save immediately before the conversation and again after it. Use the same playthrough. The donor must have the same prior history hashes and timestamps plus exactly the selected result (raw code 3). The CLI checks the observed script transition from state 1 to 5, copies count and stamp, appends the history result and updates stat `2E1BCB86`. For `RCAL11` it also creates four gunslinger photographs with fresh IDs. It leaves the original title, clock and other script rows alone. It does not reproduce all world changes or later quest steps.
+**Experimental transfer** supports the initial recorded step of `RCAL11` or `RRTL1`. Save immediately before the conversation and again after it. Use the same playthrough. The donor must have the same prior history hashes and timestamps plus exactly the selected result (raw code 3). The CLI checks the observed script transition from state 1 to 5 (also 0 to 5 for `RCAL11`), copies count and stamp, appends the history result and updates stat `2E1BCB86`. For `RCAL11` it also creates four gunslinger photographs with fresh IDs and copies the observed fields below. The title, clock and unrelated script rows stay unchanged. Other changes in the world may still be missing.
+
+`RCAL11.observed` in the matching quest row contains `conversation` and `photo` from S000, plus `eventStamp` and `eventFlags` from S003. These names are provisional. A null value means the layout was unavailable. The conversation changed the first field from 0 to 5 and the event flags from 0 to 8. In a separate comparison, reading the back of Emmet Granger's photograph changed `photo` from 0 to 2 with no change in history or S001. `quest-diff` includes those fields.
+
+To reproduce the photo change alone, use `quest-plan B C RCAL11` and `quest-import B C RCAL11 NEW_SAVE`. B is the save just after the conversation. C is the same playthrough after reading only that photograph. The CLI requires identical history ending in RCAL11, all four photos and matching event data. Expect one change at `quests.RCAL11.observed.photo`. A changed value alone does not establish that the map marker will appear.
 
 Compare `sourceSha256`, `donorSha256`, `sha256` and `changes` between plan and import. The output must be new. Use a disposable slot and test the journal, markers and next interaction before and after a game save and reload. A byte round trip alone cannot establish gameplay behavior.
 

@@ -129,12 +129,14 @@ sealed class Loadout
         Insert(additions);
     }
 
+    static readonly string[] Photos=new[]{1,2,3,5}.Select(i=>$"DOCUMENT_GUNSLINGER_{i}_NOTE").ToArray();
+    public bool HasPhotographs()=>Photos.All(name=>Existing(name) is [{Type:Generic,Quantity:1}]);
+
     public void AddPhotographs(Loadout donor,string sha,List<object> changes)
     {
         var additions=new List<Entry>();
-        foreach (int i in new[]{1,2,3,5})
+        foreach (string name in Photos)
         {
-            string name=$"DOCUMENT_GUNSLINGER_{i}_NOTE";
             var matches=donor.Existing(name);
             if (Existing(name).Length!=0 || matches.Length!=1 ||
                 matches[0] is not { Type:Generic, Quantity:1 } || matches[0].Data[32]!=0)
