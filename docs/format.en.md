@@ -73,6 +73,54 @@ Replace the example digest and choose only codes found in the current export.
 
 `review` accepts Rockstar `challengeRanks`, `cigCards`, `animals` and optional `challengeProgress` at the root or inside `result`. `additions` includes only rank increases and missing card flags. `conflicts` lists higher current values. `unmatched` lists missing fields. Partial challenges and differences between existing animal counters are informational. Zeroes from the account do not overwrite local stats.
 
+## Equipment and map
+
+These experimental commands work on copies of PC story saves. Test loading, saving and reloading in the game. A successful `verify` checks the file format and byte round trip only.
+
+### New stacks
+
+`supplies SAVE` returns `sha256` and a `supplies` array. Use the exact uppercase `name` with `canAdd=true`. Each `existing` entry contains a stack `id` and `quantity` in the primary satchel. Edit an existing quantity with `values.stacks`. Other containers remain independent. The CLI accepts positive integers up to `max` (999 for ammunition, 99 for other supplies). The game may enforce lower limits.
+
+`addItems` and `revealMap` are optional keys in the `values` of a **patch only**. Omit unused keys. The [example](../examples/supplies.json) uses a placeholder digest. Choose missing items before creating your own patch. This example assumes the can of beans is missing.
+
+```powershell
+$catalog = & $cli supplies $save | ConvertFrom-Json
+$catalog.supplies | Where-Object canAdd
+$patch = @{
+  format = 'rdr2-patch/v1'
+  sourceSha256 = $catalog.sha256
+  values = @{ addItems = @{ CONSUMABLE_BAKED_BEANS_CAN = 1 } }
+}
+$patch | ConvertTo-Json -Depth 5 | Out-File -NoClobber .\items.json
+& $cli plan $save .\items.json
+& $cli apply $save .\items.json .\items.sav
+& $cli verify .\items.sav
+& $cli supplies .\items.sav
+```
+
+Each `changes[]` entry for a new stack includes its new 16-digit hex `id`. Future edits can use this ID with the new file's digest. Empty requests, unknown codes, duplicates and out-of-range quantities fail the whole patch. The CLI does not simulate purchase events or grant perks.
+
+### Full map
+
+Run `map SAVE`. For each of two layers, `layers[]` reports `index`, `cells` (65536) and `fullyRevealed`. To reveal all fog, use `"values": { "revealMap": true }` in a patch. The CLI fills both 256 × 256 masks to maximum visibility. A repeat on the new save produces no map changes. This operation has no inverse. Keep the original file. Named locations, markers, fast travel and quest flags are separate.
+
+### Weapon from a donor
+
+```powershell
+$donor = '.\saves\SRDR30012'
+& $cli weapons $save
+& $cli weapons $donor
+$code = 'WEAPON_RIFLE_BOLTACTION'
+& $cli weapon-plan $save $donor $code
+& $cli weapon-import $save $donor $code .\armed.sav
+& $cli verify .\armed.sav
+& $cli weapons .\armed.sav
+```
+
+Select one exact `name` with `donorCandidate=true` that is absent from the recipient. `weapons[]` includes the instance `id`, item `hash`, `slot` and descendant count `components`. Unknown names use a hex hash. Only recognized primary instances are candidates. The plan checks record layouts and the component tree. It copies weapon state and parts with fresh IDs under the recipient's carried weapons. It does not equip the weapon, add ammunition, unlock shops or rewrite the compendium.
+
+Both operations read both files afresh. Check that `sourceSha256`, `donorSha256`, predicted output `sha256` and `changes` match between preview and import. The output path must be new. For multiple transfers, use each verified output as the next input.
+
 ## Section research
 
 `sections SAVE NAME` lists one-based PMAP blocks with `dataBase64` and PSCH schemas. Field offsets are relative to the containing structure. `section-export` produces a separate `rdr2-section/v1` document with the digest, `section`, immutable hint dictionary `labels` and complete `values` map. Each slash-separated path contains block number, structure hash, zero-based instance, a chain of field hashes and type `bool`, `i32`, `u32` or `f32`. This covers recognized scalar types including embedded structures. Pointers, schema definitions, strings and arbitrary byte writes are excluded.

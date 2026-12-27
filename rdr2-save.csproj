@@ -6,10 +6,10 @@
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="install-codec.ps1;LICENSE;README.md;README.ru.md;AGENTS.md;DEPENDENCIES.md;docs/*.md;schema/*.json;examples/patch.json;examples/target.json;examples/preview.ps1"
+    <None Update="install-codec.ps1;LICENSE;README.md;README.ru.md;AGENTS.md;DEPENDENCIES.md;docs/*.md;schema/*.json;examples/patch.json;examples/target.json;examples/preview.ps1;examples/supplies.json"
           CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Compile Include="src/*.cs" />
     <EmbeddedResource Include="data/codes.txt" LogicalName="Codes" />

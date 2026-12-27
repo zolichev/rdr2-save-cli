@@ -1,0 +1,11 @@
+{
+  "format": "rdr2-patch/v1",
+  "sourceSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "values": {
+    "addItems": {
+      "AMMO_THROWING_KNIVES": 2,
+      "CONSUMABLE_BAKED_BEANS_CAN": 1,
+      "PROVISION_GOLDBAR_LARGE": 1
+    }
+  }
+}

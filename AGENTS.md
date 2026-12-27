@@ -4,7 +4,9 @@
 
 ## Русский
 
-Для чтения сейвов требуется отдельный Universal Save Editor 1.0.1 x64. Инструкции в [DEPENDENCIES.md](DEPENDENCIES.md). В версии 1.1 заново экспортируй старые сейвы. Если показан только идентификатор, не придумывай название или условия цели.
+Для чтения сейвов требуется отдельный Universal Save Editor 1.0.1 x64. Инструкции в [DEPENDENCIES.md](DEPENDENCIES.md). Для старых экспортов заново выполни `export`. Если показан только идентификатор, не придумывай название или условия цели.
+
+В 1.2 операции с сумкой, картой и переносом оружия экспериментальные. Для `addItems` бери только строки `supplies` с `canAdd=true`. Если стопка есть, используй её ID в `stacks`. Применяй `revealMap: true` только по прямому запросу открыть всю карту. Для переноса оружия запроси `weapons` у обоих сейвов. Сверь `sourceSha256`, `donorSha256`, `sha256` и `changes` у `weapon-plan` и `weapon-import`. После записи заново прочитай нужный раздел. Не переноси выводы из энциклопедии на инвентарь, ход заданий или видимость карты. [Подробности](docs/format.ru.md#снаряжение-и-карта)
 
 1. Определи точный путь к пользовательскому слоту PC. Работай с копией в отдельной директории. Сохрани SHA-256 и сравни его с `info`. Пути с пробелами передавай отдельными аргументами процесса. Не используй имя последнего сохранения как доказательство состояния сюжета.
 2. Выполни `verify`. Для подбора основы используй `rank DIR TARGET story`, затем `compare SAVE TARGET`. Проверяй `errors`, `extraStory`, `missingStory` и категории. Для заданий используй `missions SAVE CODE`. Для других разделов запрашивай `fields SAVE PREFIX`. Не загружай `originalBase64` в контекст модели.
@@ -16,7 +18,9 @@
 
 ## English
 
-Save commands require Universal Save Editor 1.0.1 x64 installed separately. See [DEPENDENCIES.md](DEPENDENCIES.md). Re-export old saves with 1.1. When only an ID is available, avoid guessing names or objective requirements.
+Save commands require Universal Save Editor 1.0.1 x64 installed separately. See [DEPENDENCIES.md](DEPENDENCIES.md). Re-export older documents. When only an ID is available, avoid guessing names or objective requirements.
+
+The 1.2 satchel, map and weapon transfer operations are experimental. Use `addItems` only for `supplies` entries with `canAdd=true`. Use existing IDs in `stacks` otherwise. Only set `revealMap: true` on explicit request for a full reveal. Query `weapons` on both files before transferring. Compare `sourceSha256`, `donorSha256`, `sha256` and `changes` between `weapon-plan` and `weapon-import`. Query the edited section again. Avoid inferring inventory, quest state or map visibility from compendium flags. [Details](docs/format.en.md#equipment-and-map)
 
 1. Resolve the specific PC slot and work on a copy in an isolated directory. Compare an independent file hash to `info`. Pass paths as individual process arguments. The last save caption cannot establish quest state.
 2. Run `verify`. For source selection use `rank DIR TARGET story` followed by `compare SAVE TARGET`. Inspect `errors`, `extraStory`, `missingStory` and categories. Query `missions SAVE CODE` or `fields SAVE PREFIX`. Keep `originalBase64` out of the model context.

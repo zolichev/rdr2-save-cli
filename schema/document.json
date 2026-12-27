@@ -421,6 +421,19 @@
         "values": {
           "type": "object",
           "properties": {
+            "revealMap": {
+              "const": true
+            },
+            "addItems": {
+              "type": "object",
+              "minProperties": 1,
+              "description": "Use a name with canAdd=true from supplies SAVE.",
+              "patternProperties": {
+                "^AMMO_[A-Z0-9_]+$": { "type": "integer", "minimum": 1, "maximum": 999 },
+                "^(CONSUMABLE|PROVISION)_[A-Z0-9_]+$": { "type": "integer", "minimum": 1, "maximum": 99 }
+              },
+              "additionalProperties": false
+            },
             "title": {
               "type": "string",
               "minLength": 1,

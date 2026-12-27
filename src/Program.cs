@@ -28,10 +28,12 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.1 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.2 | PC Story Mode | all successful commands return JSON
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
         compare SAVE TARGET.json | rank DIRECTORY TARGET.json [story]
         fields SAVE [PREFIX] | stats SAVE | inventory SAVE | sections SAVE [NAME]
+        supplies SAVE | weapons SAVE | map SAVE | patch keys: addItems, revealMap (experimental)
+        weapon-plan SAVE DONOR CODE | weapon-import SAVE DONOR CODE NEW_SAVE (experimental)
         review SAVE ROCKSTAR.json [NEW_PATCH.json]
         section-export SAVE NAME NEW.json | section-plan SAVE SECTION.json | section-import SAVE SECTION.json NEW_SAVE
         export SAVE OUTPUT.json | validate EXPORT.json | import EXPORT.json NEW_SAVE
@@ -112,9 +114,22 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.1.0" };
+        if (args is ["--version"]) return new { version = "1.2.0" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
+        if (args is ["weapon-plan",_,_,_] or ["weapon-import",_,_,_,_])
+        {
+            var source=Load(args[1]);
+            var donor=Load(args[2]);
+            var sourceSha256=Codec.Digest(source);
+            var donorSha256=Codec.Digest(donor);
+            var save=codec.Read(source);
+            var change=new Loadout(save).ImportWeapon(new Loadout(codec.Read(donor)),args[3],sourceSha256,donorSha256);
+            var result=codec.Encode(source,save);
+            var output=args.ElementAtOrDefault(4);
+            if (output!=null) WriteNew(output,result);
+            return new { output,sourceSha256,donorSha256,sha256=Codec.Digest(result),bytes=result.Length,changes=new[]{ change } };
+        }
         if (args is ["section-export",_,_,_] or ["section-import",_,_,_] or ["section-plan",_,_])
         {
             var bytes=Load(args[1]);
@@ -143,13 +158,25 @@ static class Program
             var model = new State(codec.Read(source));
             if (full && !JsonNode.DeepEquals(doc["snapshot"], Json.Node(model.Snapshot())))
                 throw new InvalidDataException("snapshot is read-only. Edit values instead.");
-            var changes = model.Apply(model.Merge(doc["values"]!.AsObject(), full));
+            var values=doc["values"]!.AsObject();
+            JsonObject? additions=null;
+            bool reveal=false;
+            if (!full && values.Remove("addItems",out var items))
+                additions=items as JsonObject ?? throw new InvalidDataException("Expected addItems object.");
+            if (!full && values.Remove("revealMap",out var flag))
+            {
+                if (flag?.GetValue<bool>()!=true) throw new InvalidDataException("Expected revealMap: true.");
+                reveal=true;
+            }
+            var changes = model.Apply(model.Merge(values, full));
+            if (additions!=null) new Loadout(model.Save).AddItems(additions,sourceSha256,changes);
+            if (reveal) Fog.Reveal(model.Save,changes);
             var result = changes.Count == 0 ? source : codec.Encode(source, model.Save);
             string? output = args[0] is "apply" or "import" ? args[^1] : null;
             if (output != null) WriteNew(output, result);
             return new { output, sourceSha256, sha256 = Codec.Digest(result), bytes = result.Length, changes };
         }
-        if (args is not (["info" or "verify" or "missions" or "encounters" or "fields" or "stats" or "inventory" or "sections", _]
+        if (args is not (["info" or "verify" or "missions" or "encounters" or "fields" or "stats" or "inventory" or "sections" or "supplies" or "weapons" or "map", _]
             or ["missions" or "compare" or "export" or "fields" or "sections" or "review", _, _]
             or ["review", _, _, _]))
             throw new ArgumentException(Usage);
@@ -166,6 +193,9 @@ static class Program
                     .ToDictionary(kv => kv.Key,kv => new { value=kv.Value, info=state.Fields.Details[kv.Key] });
                 return new { sha256,fields,bounties=state.Fields.Bounties };
             case "stats": return new { sha256, stats=state.Fields.StatsView };
+            case "supplies": return new { sha256, supplies=new Loadout(state.Save).SupplyList() };
+            case "weapons": return new { sha256, weapons=new Loadout(state.Save).WeaponList() };
+            case "map": return new { sha256, layers=Fog.View(state.Save) };
             case "inventory": return new { sha256, items=Inventory.Read(state.Save).Select(i => new {
                 id=i.Id.ToString("X16"), parent=i.Parent.ToString("X16"), hash=i.Hash.ToString("X8"),
                 slot=i.Slot.ToString("X8"), i.Name,i.Title,i.Quantity,i.Kind }) };

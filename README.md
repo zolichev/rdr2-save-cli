@@ -16,6 +16,10 @@ The script downloads the codec and verifies its SHA-256. The CLI includes .NET. 
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
+### New in 1.2.0
+
+Create missing stacks in the primary satchel, reveal both map layers or copy a supported weapon and its components from a donor slot. These operations are **experimental**. The checks cover the save structure and byte round trip. Test on a separate slot in the game and reload after saving. No additional editor is required. [Examples and limitations](docs/format.en.md#equipment-and-map)
+
 ## Get started
 
 Work on a copy of a slot. Place a copy named `SRDR30011` in a new `saves` folder next to the executable or adjust the paths below. The examples use PowerShell 7. Output paths must be new and their parent directories must exist.
@@ -70,7 +74,12 @@ if ($LASTEXITCODE) { throw 'Invalid plan' }
 | `rank DIR TARGET.json [story]` | Scan `SRDR3xxxx` and `.bak` recursively, group identical copies and report errors |
 | `review SAVE ROCKSTAR.json [NEW_PATCH.json]` | Compare challenge ranks, cigarette cards and recognized animal counters. Optional patch increases ranks and marks missing cards only |
 | `encounters SAVE` | Random encounter counts |
-| `inventory SAVE` | Inventory records, parents, slots and quantities |
+| `inventory SAVE` | Generic inventory records, parents, slots and quantities |
+| `supplies SAVE` | Supported stack names, existing IDs, limits and availability for `values.addItems` |
+| `map SAVE` | Fully visible cells per layer. Use `values.revealMap: true` in a patch to reveal both |
+| `weapons SAVE` | Carried weapon IDs, slots, component counts and donor candidates |
+| `weapon-plan SAVE DONOR CODE` | Preview a weapon transfer and calculate both input hashes and the output hash |
+| `weapon-import SAVE DONOR CODE NEW_SAVE` | Write a copy of SAVE with the selected weapon |
 | `fields SAVE [PREFIX]` | Current values and write limits. Prefixes like `book.Animal.`, `horses.` and `challenges.` are case-sensitive |
 | `stats SAVE` | Integer stat records with hashes, including unknown names |
 | `export SAVE NEW.json` | Self-contained JSON |
@@ -104,9 +113,12 @@ Install PowerShell 7 and .NET SDK 10. Run `.\build.ps1`. A fresh build needs NuG
 .\build.ps1
 node tests/integration.mjs .\saves\SRDR30011
 node tests/sections.mjs .\saves\SRDR30011
+node tests/loadout.mjs .\saves\SRDR30004 .\saves\SRDR30012
 ```
 
 Tests were run with Node.js 24. Provide your own PC save with a wallet, a mission with at least two objectives and an editable stack. Tests use temporary directories. The repository excludes game saves.
+
+The loadout test needs an early slot with some fog, a supported stack and space for at least one missing item in each supply category. The second slot must have a supported firearm missing from the first.
 
 ## License
 

@@ -79,7 +79,7 @@ sealed class SaveFile(byte[] header,byte[] body)
         return bad;
     }
 
-    // Grow the CODE hash pool in complete 16-byte units. Block-relative links stay valid.
+    // Grow a CODE pool in complete 16-byte units. Block-relative links stay valid.
     public int Append(Pso p,Pso.Block pool,int bytes){
         int end=pool.Offset+pool.Length;
         int pad=(-end)&15;
