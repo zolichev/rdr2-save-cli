@@ -82,6 +82,17 @@ sealed class Quests
     static int LastOffset(SaveFile s)=>Stats.Offset(s,LastResult) ??
         throw new InvalidDataException("Missing last-result stat.");
 
+    public void RevealEmmet(List<object> changes)
+    {
+        uint id=Gunslinger.Hash;
+        if (gunslinger==null || !rows.TryGetValue(id,out var row) ||
+            row.script is not {Flags:688968,State:5,Count:1,Stamp:>0,Aux1:0,Aux2:0} ||
+            history.Length==0 || history[^1].Hash!=id || Results(id) is not [{ResultCode:3}] ||
+            !new Loadout(save).HasPhotographs())
+            throw new InvalidDataException("Expected a save just after RCAL11 with all four photographs.");
+        gunslinger.RevealEmmet(changes);
+    }
+
     // A donor must capture the next single result on the same recorded timeline.
     // Never transplant the entire script section, world state or donor clock.
     public List<object> Import(Quests other,string code,string sha)

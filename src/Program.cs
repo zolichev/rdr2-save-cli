@@ -28,13 +28,13 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.3.1 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.3.2 | PC Story Mode | all successful commands return JSON
         quests SAVE [CODE|KIND] | quest-diff SAVE OTHER
         quest-plan SAVE DONOR CODE | quest-import SAVE DONOR CODE NEW_SAVE (experimental, RCAL11 or RRTL1)
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
         compare SAVE TARGET.json | rank DIRECTORY TARGET.json [story]
         fields SAVE [PREFIX] | stats SAVE | inventory SAVE | sections SAVE [NAME]
-        supplies SAVE | weapons SAVE | map SAVE | patch keys: addItems, revealMap (experimental)
+        supplies SAVE | weapons SAVE | map SAVE | patch keys: addItems, revealMap, revealEmmet (experimental)
         weapon-plan SAVE DONOR CODE | weapon-import SAVE DONOR CODE NEW_SAVE (experimental)
         review SAVE ROCKSTAR.json [NEW_PATCH.json]
         section-export SAVE NAME NEW.json | section-plan SAVE SECTION.json | section-import SAVE SECTION.json NEW_SAVE
@@ -116,7 +116,7 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.3.1" };
+        if (args is ["--version"]) return new { version = "1.3.2" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
         if (args is ["quests",_] or ["quests",_,_] or ["quest-diff",_,_] or
@@ -189,7 +189,14 @@ static class Program
                 if (flag?.GetValue<bool>()!=true) throw new InvalidDataException("Expected revealMap: true.");
                 reveal=true;
             }
+            bool emmet=false;
+            if (!full && values.Remove("revealEmmet",out var marker))
+            {
+                if (marker?.GetValue<bool>()!=true) throw new InvalidDataException("Expected revealEmmet: true.");
+                emmet=true;
+            }
             var changes = model.Apply(model.Merge(values, full));
+            if (emmet) new Quests(model.Save).RevealEmmet(changes);
             if (additions!=null) new Loadout(model.Save).AddItems(additions,sourceSha256,changes);
             if (reveal) Fog.Reveal(model.Save,changes);
             var result = changes.Count == 0 ? source : codec.Encode(source, model.Save);

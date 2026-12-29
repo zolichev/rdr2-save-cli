@@ -95,9 +95,27 @@ $after = '.\saves\after'
 
 **Experimental transfer** supports the initial recorded step of `RCAL11` or `RRTL1`. Save immediately before the conversation and again after it. Use the same playthrough. The donor must have the same prior history hashes and timestamps plus exactly the selected result (raw code 3). The CLI checks the observed script transition from state 1 to 5 (also 0 to 5 for `RCAL11`), copies count and stamp, appends the history result and updates stat `2E1BCB86`. For `RCAL11` it also creates four gunslinger photographs with fresh IDs and copies the observed fields below. The title, clock and unrelated script rows stay unchanged. Other changes in the world may still be missing.
 
-`RCAL11.observed` in the matching quest row contains `conversation` and `photo` from S000, plus `eventStamp` and `eventFlags` from S003. These names are provisional. A null value means the layout was unavailable. The conversation changed the first field from 0 to 5 and the event flags from 0 to 8. In a separate comparison, reading the back of Emmet Granger's photograph changed `photo` from 0 to 2 with no change in history or S001. `quest-diff` includes those fields.
+The RCAL11 row’s `observed` object shows `conversation`, `photo`, `conversationListed` (index 26) and `emmetListed` (index 84) from S000 plus `eventStamp` and `eventFlags` from S003. A null value means the layout or event list could not be validated. The first stage transfer removes index 26 by moving the last item into its slot.
 
-To reproduce the photo change alone, use `quest-plan B C RCAL11` and `quest-import B C RCAL11 NEW_SAVE`. B is the save just after the conversation. C is the same playthrough after reading only that photograph. The CLI requires identical history ending in RCAL11, all four photos and matching event data. Expect one change at `quests.RCAL11.observed.photo`. A changed value alone does not establish that the map marker will appear.
+### Emmet Granger’s marker
+
+Use the patch-only key `revealEmmet: true` immediately after talking to Levin. RCAL11 must be the last history entry, with all four photos in the satchel and supported script fields. The CLI rejects unsupported states.
+
+```powershell
+$slot = '.\saves\after-levin'
+$q = & $cli quests $slot RCAL11 | ConvertFrom-Json
+$q.quests
+@{ format = 'rdr2-patch/v1'; sourceSha256 = $q.sha256; values = @{ revealEmmet = $true } } |
+  ConvertTo-Json -Depth 4 | Out-File -NoClobber .\emmet.json
+& $cli plan $slot .\emmet.json
+& $cli apply $slot .\emmet.json .\eg.sav
+& $cli verify .\eg.sav
+& $cli quest-diff $slot .\eg.sav
+```
+
+In the game test, changing only `photo` from 0 to 2 left the marker hidden. Appending 84 to the S000 list and increasing the count as well made EG appear. The CLI locates the next free slot dynamically. A repeat on the resulting file leaves it unchanged. The earlier photo-only edit can be repaired using the same patch. History and inventory remain unchanged. The test covered marker visibility only.
+
+For a matched donor pair, `quest-plan B C RCAL11` and `quest-import B C RCAL11 NEW_SAVE` perform the same update. B is immediately after the conversation. C is after inspecting only Emmet’s photo, with identical history and matching event data.
 
 Compare `sourceSha256`, `donorSha256`, `sha256` and `changes` between plan and import. The output must be new. Use a disposable slot and test the journal, markers and next interaction before and after a game save and reload. A byte round trip alone cannot establish gameplay behavior.
 

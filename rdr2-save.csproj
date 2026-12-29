@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <Version>1.3.1</Version>
+    <Version>1.3.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <None Update="install-codec.ps1;LICENSE;README.md;README.ru.md;AGENTS.md;DEPENDENCIES.md;docs/*.md;schema/*.json;examples/patch.json;examples/target.json;examples/preview.ps1;examples/supplies.json"

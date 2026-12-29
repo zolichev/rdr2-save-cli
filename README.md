@@ -16,9 +16,9 @@ The script downloads the codec and verifies its SHA-256. The CLI includes .NET. 
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
-### New in 1.3.1
+### New in 1.3.2
 
-Inspect S001 and mission history with `quests` and `quest-diff`. For `RCAL11` these commands also show four fields from S000 and S003. Experimental transfer supports the first recorded step of `RCAL11` or `RRTL1` from the same playthrough. A separate transfer copies the field change observed after reading Emmet Granger's photograph. Test markers and quest progression in the game. [Quest examples and limits](docs/format.en.md#quest-research)
+Reveal Emmet Granger’s **EG** marker without a donor using the patch key `revealEmmet`. Start with a save immediately after talking to Levin, with all four photographs. The marker appeared in game on a tested PC slot. The next encounter and later stages remain unverified. [Patch example and quest transfers](docs/format.en.md#quest-research)
 
 ### Equipment and map
 

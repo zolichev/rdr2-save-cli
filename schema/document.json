@@ -421,6 +421,7 @@
         "values": {
           "type": "object",
           "properties": {
+            "revealEmmet": { "const": true },
             "revealMap": {
               "const": true
             },
