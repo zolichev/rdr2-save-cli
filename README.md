@@ -18,7 +18,7 @@ A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3x
 
 ### New in 1.3.2
 
-Reveal Emmet Granger’s **EG** marker without a donor using the patch key `revealEmmet`. Start with a save immediately after talking to Levin, with all four photographs. The marker appeared in game on a tested PC slot. The next encounter and later stages remain unverified. [Patch example and quest transfers](docs/format.en.md#quest-research)
+Reveal Emmet Granger’s **EG** marker without a donor using the patch key `revealEmmet`. Start with a save immediately after talking to Levin, with all four photographs. A separate PC test transferred the opening stage of `RCAL11` into a pre-conversation save. The quest appeared in the log, all four photos were present and EG remained visible after saving and reloading. The encounter itself remains unverified. [Patch example and quest transfers](docs/format.en.md#quest-research)
 
 ### Equipment and map
 
