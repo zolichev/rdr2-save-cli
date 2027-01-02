@@ -73,6 +73,24 @@
 
 `review` понимает `challengeRanks`, `cigCards`, `animals` и при наличии `challengeProgress` в выгрузке Rockstar или внутри `result`. В `additions` попадают только повышения рангов и новые отметки карточек. `conflicts` перечисляет более высокие текущие значения, `unmatched` — отсутствующие поля. Частичные испытания и различия существующих счётчиков животных приводятся для сведения. Нулевые значения из профиля не затирают текущую статистику.
 
+## Координаты игрока
+
+Команда `position SAVE` возвращает SHA-256 файла, `copies.code1`, `copies.code2`, `copies.s000` и признак `consistent`. Если три вектора совпадают, в `position` записаны общие координаты XYZ. При расхождении возвращается null, перемещение запрещено. Ключ `values.position` доступен только в патче. Укажите все три координаты числами. CLI принимает X и Y от −10000 до 10000 и Z от −500 до 3000 с округлением до float32. Эти пределы не учитывают рельеф, воду и условия запуска заданий.
+
+В [примере патча](../examples/position.json) указаны [координаты станции Флэтнек](https://github.com/Dimmies/redm-locations/blob/master/locations). Выбирайте точку с известной высотой. Сохраните исходный файл и проверьте место появления в игре. CLI оставляет записи лошади и флаги заданий без изменений. При загрузке игра может скорректировать позицию или переместить лошадь.
+
+```powershell
+$view = & $cli position $save | ConvertFrom-Json
+if (!$view.consistent) { throw 'Position records disagree' }
+$patch = Get-Content .\examples\position.json -Raw | ConvertFrom-Json
+$patch.sourceSha256 = $view.sha256
+$patch | ConvertTo-Json -Depth 6 | Out-File -NoClobber .\move.json
+& $cli plan $save .\move.json
+& $cli apply $save .\move.json .\moved.sav
+& $cli verify .\moved.sav
+& $cli position .\moved.sav
+```
+
 ## Исследование заданий
 
 `quests SAVE [CODE|KIND]` читает таблицу скриптов S001 отдельно от истории миссий CODE. Ответ содержит `sha256`, общее число строк `slots`, число уникальных ненулевых хешей `unique`, исключённые повторяющиеся хеши `ambiguous` и отфильтрованный массив `quests[]`. Для каждой строки указаны `code`, `kind`, 8-значный `hash`, исходные значения `script` и записи `history[]` с полями `resultCode` и `timestamp`. Вместо неизвестных кодов выводятся хеши. Пустой массив означает отсутствие однозначного совпадения. Записи, которые есть только в истории, доступны через `missions`.

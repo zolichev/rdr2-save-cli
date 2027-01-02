@@ -28,13 +28,13 @@ static class Program
 {
     const string Full = "rdr2-save/v1", Patch = "rdr2-patch/v1";
     const string Usage = """
-        rdr2-save 1.3.2 | PC Story Mode | all successful commands return JSON
+        rdr2-save 1.4.0 | PC Story Mode | all successful commands return JSON
         quests SAVE [CODE|KIND] | quest-diff SAVE OTHER
         quest-plan SAVE DONOR CODE | quest-import SAVE DONOR CODE NEW_SAVE (experimental, RCAL11 or RRTL1)
         info SAVE | verify SAVE | missions SAVE [CODE|KIND] | encounters SAVE | catalog
         compare SAVE TARGET.json | rank DIRECTORY TARGET.json [story]
         fields SAVE [PREFIX] | stats SAVE | inventory SAVE | sections SAVE [NAME]
-        supplies SAVE | weapons SAVE | map SAVE | patch keys: addItems, revealMap, revealEmmet (experimental)
+        supplies SAVE | weapons SAVE | map SAVE | position SAVE | patch keys: addItems, revealMap, revealEmmet, position (experimental)
         weapon-plan SAVE DONOR CODE | weapon-import SAVE DONOR CODE NEW_SAVE (experimental)
         review SAVE ROCKSTAR.json [NEW_PATCH.json]
         section-export SAVE NAME NEW.json | section-plan SAVE SECTION.json | section-import SAVE SECTION.json NEW_SAVE
@@ -116,7 +116,7 @@ static class Program
     static object Run(string[] args)
     {
         if (args is [] or ["--help"] or ["help"] or ["-h"]) return new { usage = Usage };
-        if (args is ["--version"]) return new { version = "1.3.2" };
+        if (args is ["--version"]) return new { version = "1.4.0" };
         if (args is ["catalog"]) return MissionCatalog.Codes.Select(State.Describe);
         using var codec = new Codec();
         if (args is ["quests",_] or ["quests",_,_] or ["quest-diff",_,_] or
@@ -195,16 +195,20 @@ static class Program
                 if (marker?.GetValue<bool>()!=true) throw new InvalidDataException("Expected revealEmmet: true.");
                 emmet=true;
             }
+            JsonObject? position=null;
+            if (!full && values.Remove("position",out var coordinates))
+                position=coordinates as JsonObject ?? throw new InvalidDataException("Expected position object.");
             var changes = model.Apply(model.Merge(values, full));
             if (emmet) new Quests(model.Save).RevealEmmet(changes);
             if (additions!=null) new Loadout(model.Save).AddItems(additions,sourceSha256,changes);
             if (reveal) Fog.Reveal(model.Save,changes);
+            if (position!=null) new PlayerPosition(model.Save).Move(position,changes);
             var result = changes.Count == 0 ? source : codec.Encode(source, model.Save);
             string? output = args[0] is "apply" or "import" ? args[^1] : null;
             if (output != null) WriteNew(output, result);
             return new { output, sourceSha256, sha256 = Codec.Digest(result), bytes = result.Length, changes };
         }
-        if (args is not (["info" or "verify" or "missions" or "encounters" or "fields" or "stats" or "inventory" or "sections" or "supplies" or "weapons" or "map", _]
+        if (args is not (["info" or "verify" or "missions" or "encounters" or "fields" or "stats" or "inventory" or "sections" or "supplies" or "weapons" or "map" or "position", _]
             or ["missions" or "compare" or "export" or "fields" or "sections" or "review", _, _]
             or ["review", _, _, _]))
             throw new ArgumentException(Usage);
@@ -223,6 +227,7 @@ static class Program
             case "stats": return new { sha256, stats=state.Fields.StatsView };
             case "supplies": return new { sha256, supplies=new Loadout(state.Save).SupplyList() };
             case "weapons": return new { sha256, weapons=new Loadout(state.Save).WeaponList() };
+            case "position": return new PlayerPosition(state.Save).View(sha256);
             case "map": return new { sha256, layers=Fog.View(state.Save) };
             case "inventory": return new { sha256, items=Inventory.Read(state.Save).Select(i => new {
                 id=i.Id.ToString("X16"), parent=i.Parent.ToString("X16"), hash=i.Hash.ToString("X8"),

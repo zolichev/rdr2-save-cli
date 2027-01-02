@@ -2,6 +2,11 @@
 
 [RU](README.ru.md) · [EN](README.md) · [JSON RU](docs/format.ru.md) · [JSON EN](docs/format.en.md)
 
+### Position / Координаты
+
+Use `position SAVE` before and after a move. Require `consistent=true`, known XYZ and a new output file. Verify actual spawn in game.
+Проверь `position SAVE` до и после перемещения. Нужны `consistent=true`, известные XYZ и новый файл результата. Место появления проверяется в игре.
+
 ## Русский
 
 Для метки Эммета проверь `quests SAVE RCAL11` и четыре фотографии через `inventory SAVE`. Используй `values.revealEmmet: true` сразу после разговора. Из обычного состояния ожидай `photo` 0 → 2, добавление 84 в свободный слот списка S000 и увеличение счётчика на 1. Проверь `emmetListed=true` и неизменность истории. Не обобщай эту правку на других стрелков.

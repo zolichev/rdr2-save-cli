@@ -73,6 +73,24 @@ Replace the example digest and choose only codes found in the current export.
 
 `review` accepts Rockstar `challengeRanks`, `cigCards`, `animals` and optional `challengeProgress` at the root or inside `result`. `additions` includes only rank increases and missing card flags. `conflicts` lists higher current values. `unmatched` lists missing fields. Partial challenges and differences between existing animal counters are informational. Zeroes from the account do not overwrite local stats.
 
+## Player position
+
+`position SAVE` returns the file SHA-256, `copies.code1`, `copies.code2`, `copies.s000` and `consistent`. When the three vectors agree, `position` holds their shared XYZ coordinates. Otherwise it is null and moves are refused. Only a sparse patch accepts `values.position`. Supply all three numeric axes. The CLI accepts X and Y from −10000 to 10000 and Z from −500 to 3000. Values round to float32. These bounds cannot detect terrain, water or mission triggers.
+
+The [sample patch](../examples/position.json) uses [Flatneck Station coordinates](https://github.com/Dimmies/redm-locations/blob/master/locations). Choose a known elevation. Keep the original file and check the actual spawn after loading. Horse records and quest flags are left alone. The game may adjust the location or move the horse on load.
+
+```powershell
+$view = & $cli position $save | ConvertFrom-Json
+if (!$view.consistent) { throw 'Position records disagree' }
+$patch = Get-Content .\examples\position.json -Raw | ConvertFrom-Json
+$patch.sourceSha256 = $view.sha256
+$patch | ConvertTo-Json -Depth 6 | Out-File -NoClobber .\move.json
+& $cli plan $save .\move.json
+& $cli apply $save .\move.json .\moved.sav
+& $cli verify .\moved.sav
+& $cli position .\moved.sav
+```
+
 ## Quest research
 
 `quests SAVE [CODE|KIND]` reads the S001 script table independently of the CODE mission history. Output includes `sha256`, total `slots`, `unique` nonzero hashes, excluded duplicate hashes in `ambiguous` and filtered `quests[]`. Each row includes `code`, `kind`, an eight-digit `hash`, raw `script` values and `history[]` with `resultCode` and `timestamp`. Unknown codes appear as hashes. An empty array means no matching unambiguous entry. History-only events are available through `missions`.

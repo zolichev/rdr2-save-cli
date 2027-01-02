@@ -16,6 +16,10 @@ The script downloads the codec and verifies its SHA-256. The CLI includes .NET. 
 
 A local command line tool for Red Dead Redemption 2 Story Mode PC slots (`SRDR3xxxx`, RSAV v3). It compares mission history to Rockstar exports and edits objectives, medals, inventory and player data. PS4 containers, Red Dead Online and profile files are outside its scope.
 
+### New in 1.4.0
+
+`position SAVE` reads three copies of the saved player coordinates. The experimental `values.position` patch moves them together. Use a separate manual slot. Check the actual spawn in game. [Position example](docs/format.en.md#player-position)
+
 ### New in 1.3.2
 
 Reveal Emmet Granger’s **EG** marker without a donor using the patch key `revealEmmet`. Start with a save immediately after talking to Levin, with all four photographs. A separate PC test transferred the opening stage of `RCAL11` into a pre-conversation save. The quest appeared in the log, all four photos were present and EG remained visible after saving and reloading. The encounter itself remains unverified. [Patch example and quest transfers](docs/format.en.md#quest-research)
